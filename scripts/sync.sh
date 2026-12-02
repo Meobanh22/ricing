@@ -300,6 +300,15 @@ MUSIC_EOF
             echo -e "  ${GREEN}✔ SwayNC reloaded!${NC}"
         fi
 
+        if pgrep -f "notif_daemon.py" &>/dev/null; then
+            pkill -f "notif_daemon.py" 2>/dev/null || true
+            sleep 0.2
+        fi
+        rm -f /tmp/notif_daemon.pid
+        hyprctl dispatch exec "python3 $HOME/.config/hypr/scripts/services/notif_daemon.py" &>/dev/null || \
+        setsid -f python3 "$HOME/.config/hypr/scripts/services/notif_daemon.py" >/dev/null 2>&1
+        echo -e "  ${GREEN}✔ Notification daemon reloaded!${NC}"
+
         if pgrep -f "desktop_widgets.py" &>/dev/null; then
             pkill -f "desktop_widgets.py" 2>/dev/null || true
             sleep 0.2

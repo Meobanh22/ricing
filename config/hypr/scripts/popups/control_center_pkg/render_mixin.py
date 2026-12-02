@@ -4,7 +4,7 @@
 import math
 
 import cairo
-from gi.repository import Pango, PangoCairo
+from gi.repository import GLib, Pango, PangoCairo
 
 from control_center_pkg.constants import (
     LIGHT_RED,
@@ -437,10 +437,15 @@ class ControlCenterRenderMixin:
                 txt_x = grid_x + 28.0
                 max_text_w = row_w - (50.0 if is_hover else 32.0)
 
+                safe_app = GLib.markup_escape_text(str(app), -1)
+                safe_time = GLib.markup_escape_text(str(time_str), -1)
+                safe_title = GLib.markup_escape_text(" ".join(str(title).splitlines()), -1)
+                safe_body = GLib.markup_escape_text(" ".join(str(body).splitlines()), -1)
+
                 for font_str, markup, dy in (
-                    ("JetBrains Mono Nerd Font Bold 10", f"<span color='{DARK_WINE}'>{app}</span>  <span color='{DARK_WINE}' alpha='50%'>• {time_str}</span>", 0.0),
-                    ("JetBrains Mono Nerd Font Bold 9.5", f"<span color='{self.c_accent}'>{title}</span>", 15.0),
-                    ("JetBrains Mono Nerd Font 8.5", f"<span color='{DARK_WINE}' alpha='75%'>{body}</span>", 29.0),
+                    ("JetBrains Mono Nerd Font Bold 10", f"<span color='{DARK_WINE}'>{safe_app}</span>  <span color='{DARK_WINE}' alpha='50%'>• {safe_time}</span>", 0.0),
+                    ("JetBrains Mono Nerd Font Bold 9.5", f"<span color='{self.c_accent}'>{safe_title}</span>", 15.0),
+                    ("JetBrains Mono Nerd Font 8.5", f"<span color='{DARK_WINE}' alpha='75%'>{safe_body}</span>", 29.0),
                 ):
                     layout = PangoCairo.create_layout(cr)
                     layout.set_font_description(Pango.FontDescription(font_str))

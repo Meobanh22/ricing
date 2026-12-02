@@ -157,6 +157,7 @@ class ControlCenterServicesMixin:
             pwr = PowerService.get_power_mode()
             ime = self.get_ime_status()
             wifi_txt, wifi_ssid = self.get_wifi_status()
+            notifs = self.load_notifications() if self.current_page == "notifications" else None
 
             if self.current_page == "wifi" and self.wifi_radio_enabled and not self.wifi_networks and not self.wifi_scanning:
                 self.scan_wifi_networks(fast=True)
@@ -174,6 +175,11 @@ class ControlCenterServicesMixin:
                     or self.wifi_text != wifi_txt
                     or self.wifi_ssid != wifi_ssid
                 )
+                if notifs is not None and notifs != self.notifications:
+                    self.notifications = notifs
+                    max_page = max(0, (len(self.notifications) - 1) // 5)
+                    self.notif_page_idx = min(self.notif_page_idx, max_page)
+                    changed = True
                 self.bt_enabled = bt_on
                 self.bt_device = bt_dev
                 self.power_mode = pwr

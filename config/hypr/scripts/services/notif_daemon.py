@@ -72,7 +72,28 @@ def map_app_name(raw_name, summary, body):
         return "Telegram"
     elif "terminal" in low or "kitty" in low or "alacritty" in low:
         return "Terminal"
+    elif "kdeconnect" in low or "kde connect" in low:
+        return "KDE Connect"
     return raw_name
+
+
+def install_dbus_monitor(bus):
+    """Subscribe to notification method calls via BecomeMonitor (dbus-broker) with eavesdrop fallback."""
+    match_rules = [
+        "type='method_call',interface='org.freedesktop.Notifications',member='Notify'",
+        "type='method_call',interface='org.freedesktop.Notifications',member='CloseAllNotifications'",
+        "type='method_call',interface='org.erikreider.swaync.cc',member='CloseAllNotifications'",
+    ]
+    try:
+        dbus_obj = bus.get_object("org.freedesktop.DBus", "/org/freedesktop/DBus")
+        mon_iface = dbus.Interface(dbus_obj, "org.freedesktop.DBus.Monitoring")
+        mon_iface.BecomeMonitor(match_rules, dbus.UInt32(0))
+        return
+    except dbus.DBusException:
+        pass
+
+    for rule in match_rules:
+        bus.add_match_string_non_blocking(f"{rule},eavesdrop='true'")
 
 def on_notify_call(msg):
     try:
@@ -145,10 +166,7 @@ def main():
     DBusGMainLoop(set_as_default=True)
     bus = dbus.SessionBus()
 
-    # Eavesdrop method calls to Notify
-    bus.add_match_string_non_blocking("type='method_call',interface='org.freedesktop.Notifications',member='Notify',eavesdrop='true'")
-    bus.add_match_string_non_blocking("type='method_call',interface='org.freedesktop.Notifications',member='CloseAllNotifications',eavesdrop='true'")
-    bus.add_match_string_non_blocking("type='method_call',interface='org.erikreider.swaync.cc',member='CloseAllNotifications',eavesdrop='true'")
+    install_dbus_monitor(bus)
 
     def message_filter(bus, msg):
         member = msg.get_member()

@@ -253,6 +253,7 @@ class ControlCenterInteractionMixin:
                     pass
             self.notifications = []
             self.notif_page_idx = 0
+            self._bake_content()
             self.queue_draw()
             return
 
