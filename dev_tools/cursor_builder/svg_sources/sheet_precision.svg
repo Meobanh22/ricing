@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72">
+  <!-- Outer #72060D maroon outline matching move/resize SVG weight -->
+  <g fill="none" stroke="#72060D" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="36" cy="36" r="21" stroke-width="11.2"/>
+    <line x1="36" y1="7.5" x2="36" y2="64.5" stroke-width="11.2"/>
+    <line x1="7.5" y1="36" x2="64.5" y2="36" stroke-width="11.2"/>
+  </g>
+  <!-- Ring base: pastel Sylveon pink -->
+  <circle cx="36" cy="36" r="21" fill="none" stroke="#FA94AA" stroke-width="6.0"/>
+  <!-- Cross arms base: pearl white -->
+  <g fill="none" stroke="#FFF7FA" stroke-linecap="round" stroke-width="6.0">
+    <line x1="36" y1="7.5" x2="36" y2="64.5"/>
+    <line x1="7.5" y1="36" x2="64.5" y2="36"/>
+  </g>
+  <!-- Blue/Cyan Sylveon ribbon bands at the 4 cardinal tips -->
+  <g fill="none" stroke-linecap="round" stroke-width="6.0">
+    <line x1="36" y1="12.2" x2="36" y2="14.5" stroke="#5489D1"/>
+    <line x1="36" y1="7.5"  x2="36" y2="11.8" stroke="#7AC5EF"/>
+    <line x1="36" y1="57.5" x2="36" y2="59.8" stroke="#5489D1"/>
+    <line x1="36" y1="60.2" x2="36" y2="64.5" stroke="#7AC5EF"/>
+    <line x1="12.2" y1="36" x2="14.5" y2="36" stroke="#5489D1"/>
+    <line x1="7.5"  y1="36" x2="11.8" y2="36" stroke="#7AC5EF"/>
+    <line x1="57.5" y1="36" x2="59.8" y2="36" stroke="#5489D1"/>
+    <line x1="60.2" y1="36" x2="64.5" y2="36" stroke="#7AC5EF"/>
+  </g>
+  <!-- Crisp jewel dot in center so the crosshair intersection pops at 24px -->
+  <circle cx="36" cy="36" r="3.2" fill="#FA94AA"/>
+</svg>
