@@ -108,7 +108,12 @@ class ControlCenterServicesMixin:
             WifiService.set_radio(new_state)
             if new_state:
                 time.sleep(1.0)
-                self.scan_wifi_networks(fast=False)
+
+                def apply_on():
+                    self.scan_wifi_networks(fast=False)
+                    return False
+
+                GLib.idle_add(apply_on)
             else:
                 def apply_off():
                     self.wifi_radio_enabled = False
@@ -118,6 +123,8 @@ class ControlCenterServicesMixin:
                     self.wifi_status_msg = ""
                     self._bake_content()
                     self.queue_draw()
+                    return False
+
                 GLib.idle_add(apply_off)
 
         threading.Thread(target=worker, daemon=True).start()
@@ -144,9 +151,7 @@ class ControlCenterServicesMixin:
             return "English"
 
     def get_wifi_status(self):
-        txt, ssid = WifiService.get_status()
-        self.wifi_radio_enabled = (txt != "Disabled")
-        return txt, ssid
+        return WifiService.get_status()
 
     def async_refresh_status(self):
         try:
@@ -157,16 +162,11 @@ class ControlCenterServicesMixin:
             pwr = PowerService.get_power_mode()
             ime = self.get_ime_status()
             wifi_txt, wifi_ssid = self.get_wifi_status()
+            wifi_radio_on = (wifi_txt != "Disabled")
             notifs = self.load_notifications() if self.current_page == "notifications" else None
-
-            if self.current_page == "wifi" and self.wifi_radio_enabled and not self.wifi_networks and not self.wifi_scanning:
-                self.scan_wifi_networks(fast=True)
 
             def apply():
                 now = time.time()
-                if not self.dragging_slider and (now - self.last_slider_drag_time) > 2.0:
-                    self.vol_val = vol
-                    self.bri_val = bri
                 changed = (
                     self.bt_enabled != bt_on
                     or self.bt_device != bt_dev
@@ -174,7 +174,13 @@ class ControlCenterServicesMixin:
                     or self.ime_text != ime
                     or self.wifi_text != wifi_txt
                     or self.wifi_ssid != wifi_ssid
+                    or self.wifi_radio_enabled != wifi_radio_on
                 )
+                if not self.dragging_slider and (now - self.last_slider_drag_time) > 2.0:
+                    if abs(self.vol_val - vol) > 0.005 or abs(self.bri_val - bri) > 0.005:
+                        changed = True
+                    self.vol_val = vol
+                    self.bri_val = bri
                 if notifs is not None and notifs != self.notifications:
                     self.notifications = notifs
                     max_page = max(0, (len(self.notifications) - 1) // 5)
@@ -186,6 +192,9 @@ class ControlCenterServicesMixin:
                 self.ime_text = ime
                 self.wifi_text = wifi_txt
                 self.wifi_ssid = wifi_ssid
+                self.wifi_radio_enabled = wifi_radio_on
+                if self.current_page == "wifi" and self.wifi_radio_enabled and not self.wifi_networks and not self.wifi_scanning:
+                    self.scan_wifi_networks(fast=True)
                 if changed and self.anim_state == "open":
                     self._bake_content()
                     self.queue_draw()

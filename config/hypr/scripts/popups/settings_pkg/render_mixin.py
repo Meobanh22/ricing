@@ -28,7 +28,7 @@ from settings_pkg.constants import (
     OPEN_W,
     hex_to_rgba,
 )
-from settings_pkg.shapes import draw_ribbon_bow, front_cover_path, left_panel_path, right_panel_path
+from settings_pkg.shapes import draw_ribbon_bow, ellipse_path, front_cover_path, left_panel_path, right_panel_path
 from ui_core import clear_surface, squircle
 
 
@@ -77,121 +77,116 @@ class SettingsRenderMixin:
 
     def draw_front_cover(self, cr, x, y, w, h):
         r, r_inner = 22.0, 18.0
-        cx_mid = x + w / 2.0
         sr, sg, sb = COLOR_PINK_ROSE[0], COLOR_PINK_ROSE[1], COLOR_PINK_ROSE[2]
 
         cr.save()
         front_cover_path(cr, x, y, w, h, r, r_inner)
-        pat_base = cairo.LinearGradient(cx_mid, y, cx_mid, y + h)
-        pat_base.add_color_stop_rgba(0.00, *COLOR_PINK_TOP)
-        pat_base.add_color_stop_rgba(1.00, *COLOR_PINK_BOT)
-        cr.set_source(pat_base)
+        cr.set_source_rgba(*COLOR_PINK_INSIDE)
         cr.fill_preserve()
         cr.clip()
 
-        pat_x = cairo.LinearGradient(x, y, x + w, y)
-        for stop, rgba in (
-            (0.00, (sr, sg, sb, 0.14)),
-            (0.08, (0.0, 0.0, 0.0, 0.00)),
-            (0.32, (1.0, 1.0, 1.0, 0.16)),
-            (0.48, (1.0, 1.0, 1.0, 0.07)),
-            (0.70, (0.0, 0.0, 0.0, 0.00)),
-            (0.86, (sr, sg, sb, 0.16)),
-            (1.00, (sr, sg, sb, 0.32)),
-        ):
-            pat_x.add_color_stop_rgba(stop, *rgba)
-        cr.set_source(pat_x)
+        # Broad smooth satin dome radial lighting (no harsh vertical pillar or seams)
+        pat_dome = cairo.RadialGradient(
+            x + w * 0.34, y + h * 0.28, 0.0,
+            x + w * 0.34, y + h * 0.28, h * 0.92,
+        )
+        pat_dome.add_color_stop_rgba(0.00, 1.0, 0.97, 0.98, 0.22)
+        pat_dome.add_color_stop_rgba(0.42, 1.0, 0.97, 0.98, 0.04)
+        pat_dome.add_color_stop_rgba(0.62, 0.0, 0.0, 0.0, 0.00)
+        pat_dome.add_color_stop_rgba(0.85, sr, sg, sb, 0.12)
+        pat_dome.add_color_stop_rgba(1.00, sr, sg, sb, 0.24)
+        cr.set_source(pat_dome)
         cr.paint()
 
-        pat_streak = cairo.LinearGradient(x + w * 0.82, y, x + w * 0.95, y)
-        pat_streak.add_color_stop_rgba(0.00, 1.0, 1.0, 1.0, 0.00)
-        pat_streak.add_color_stop_rgba(0.50, 1.0, 1.0, 1.0, 0.38)
-        pat_streak.add_color_stop_rgba(1.00, 1.0, 1.0, 1.0, 0.00)
-        cr.rectangle(x + w * 0.80, y, w * 0.20, h)
-        cr.set_source(pat_streak)
-        cr.fill()
-
-        cr.save()
-        cr.set_line_width(2.8)
-        cr.arc(x + w - r, y + h - r, r - 3.2, 0.0, 0.5 * math.pi)
-        pat_corner = cairo.LinearGradient(x + w - r, y + h, x + w, y + h - r)
-        pat_corner.add_color_stop_rgba(0.0, 1.0, 1.0, 1.0, 0.00)
-        pat_corner.add_color_stop_rgba(0.5, 1.0, 1.0, 1.0, 0.45)
-        pat_corner.add_color_stop_rgba(1.0, 1.0, 1.0, 1.0, 0.00)
-        cr.set_source(pat_corner)
-        cr.stroke()
-        cr.restore()
-
-        pat_top = cairo.LinearGradient(cx_mid, y, cx_mid, y + 32.0)
-        pat_top.add_color_stop_rgba(0.00, 1.0, 1.0, 1.0, 0.22)
-        pat_top.add_color_stop_rgba(0.60, 1.0, 1.0, 1.0, 0.06)
-        pat_top.add_color_stop_rgba(1.00, 1.0, 1.0, 1.0, 0.00)
-        cr.rectangle(x, y, w, 32.0)
-        cr.set_source(pat_top)
-        cr.fill()
-
-        pat_bot = cairo.LinearGradient(cx_mid, y + h - 38.0, cx_mid, y + h)
-        pat_bot.add_color_stop_rgba(0.00, 0.0, 0.0, 0.0, 0.00)
-        pat_bot.add_color_stop_rgba(0.80, sr, sg, sb, 0.18)
-        pat_bot.add_color_stop_rgba(1.00, 1.00, 0.90, 0.95, 0.15)
-        cr.rectangle(x, y + h - 38.0, w, 38.0)
-        cr.set_source(pat_bot)
-        cr.fill()
+        # Gentle curved-edge depth on left hinge and right lip
+        pat_x = cairo.LinearGradient(x, y, x + w, y)
+        pat_x.add_color_stop_rgba(0.00, sr, sg, sb, 0.14)
+        pat_x.add_color_stop_rgba(0.10, 0.0, 0.0, 0.0, 0.00)
+        pat_x.add_color_stop_rgba(0.84, 0.0, 0.0, 0.0, 0.00)
+        pat_x.add_color_stop_rgba(1.00, sr, sg, sb, 0.16)
+        cr.set_source(pat_x)
+        cr.paint()
 
         x1, y1 = x, y + h / 2.0
         x2, y2 = x + w, y
         dx, dy = x2 - x1, y2 - y1
         dist, ang = math.hypot(dx, dy), math.atan2(dy, dx)
         rh = 34.0
+        u0, u1 = -40.0, dist + 40.0
+        u_mid = 0.5 * (u0 + u1)
+        c1x = u0 + (2.0 / 3.0) * (u_mid - u0)
+        c2x = u1 + (2.0 / 3.0) * (u_mid - u1)
+        arch = -8.0
+
+        def trace_arched_ribbon(y_shift=0.0):
+            y_top = -rh / 2.0 + y_shift
+            y_bot = rh / 2.0 + y_shift
+            cy_top = y_top + (2.0 / 3.0) * arch
+            cy_bot = y_bot + (2.0 / 3.0) * arch
+            cr.new_sub_path()
+            cr.move_to(u0, y_top)
+            cr.curve_to(c1x, cy_top, c2x, cy_top, u1, y_top)
+            cr.line_to(u1, y_bot)
+            cr.curve_to(c2x, cy_bot, c1x, cy_bot, u0, y_bot)
+            cr.close_path()
 
         cr.save()
         cr.translate(x1, y1)
         cr.rotate(ang)
-        cr.rectangle(-40.0, -rh / 2.0 + 3.0, dist + 80.0, rh + 2.0)
-        cr.set_source_rgba(sr, sg, sb, 0.26)
+        trace_arched_ribbon(y_shift=3.5)
+        cr.set_source_rgba(sr, sg, sb, 0.22)
         cr.fill()
         cr.restore()
 
         cr.save()
         cr.translate(x1, y1)
         cr.rotate(ang)
-        cr.rectangle(-40.0, -rh / 2.0, dist + 80.0, rh)
+        trace_arched_ribbon()
         pat_r = cairo.LinearGradient(0, -rh / 2.0, 0, rh / 2.0)
         pat_r.add_color_stop_rgba(0.0, *COLOR_RIBBON_TOP)
         pat_r.add_color_stop_rgba(0.5, *COLOR_RIBBON_MID)
         pat_r.add_color_stop_rgba(1.0, *COLOR_RIBBON_BOT)
         cr.set_source(pat_r)
         cr.fill_preserve()
+        cr.save()
+        cr.clip_preserve()
+        pat_r_curv = cairo.LinearGradient(0.0, 0.0, dist, 0.0)
+        pat_r_curv.add_color_stop_rgba(0.00, sr, sg, sb, 0.14)
+        pat_r_curv.add_color_stop_rgba(0.36, 1.0, 1.0, 1.0, 0.10)
+        pat_r_curv.add_color_stop_rgba(0.70, 0.0, 0.0, 0.0, 0.00)
+        pat_r_curv.add_color_stop_rgba(1.00, sr, sg, sb, 0.14)
+        cr.set_source(pat_r_curv)
+        cr.paint()
+        cr.restore()
         cr.set_source_rgba(*COLOR_BORDER_SHADOW)
         cr.set_line_width(2.2)
         cr.stroke()
 
-        for ey in (-rh / 2.0, rh / 2.0):
-            cr.move_to(-40.0, ey + (1.2 if ey < 0 else -1.2))
-            cr.line_to(dist + 80.0, ey + (1.2 if ey < 0 else -1.2))
-            cr.set_source_rgba(1.0, 0.88, 0.65, 0.50)
+        for ey in (-rh / 2.0 + 1.4, rh / 2.0 - 1.4):
+            cy_line = ey + (2.0 / 3.0) * arch
+            cr.move_to(u0, ey)
+            cr.curve_to(c1x, cy_line, c2x, cy_line, u1, ey)
+            cr.set_source_rgba(1.0, 0.88, 0.65, 0.48)
             cr.set_line_width(1.0)
             cr.stroke()
-
-        pat_r_curv = cairo.LinearGradient(dist * 0.25, 0, dist * 0.65, 0)
-        pat_r_curv.add_color_stop_rgba(0.00, 1.0, 1.0, 1.0, 0.00)
-        pat_r_curv.add_color_stop_rgba(0.40, 1.0, 1.0, 1.0, 0.16)
-        pat_r_curv.add_color_stop_rgba(0.70, 1.0, 1.0, 1.0, 0.00)
-        cr.rectangle(-40.0, -rh / 2.0, dist + 80.0, rh)
-        cr.set_source(pat_r_curv)
-        cr.fill()
         cr.restore()
 
-        bx, by = x1 + dx * 0.50, y1 + dy * 0.50
+        nx, ny = -math.sin(ang), math.cos(ang)
+        bx = x1 + dx * 0.50 + nx * (0.5 * arch)
+        by = y1 + dy * 0.50 + ny * (0.5 * arch)
         cr.save()
-        cr.translate(1.5, 2.5)
-        draw_ribbon_bow(cr, bx, by, ribbon_ang=ang, scale=1.0)
-        cr.set_source_rgba(sr, sg, sb, 0.25)
+        cr.translate(bx + 1.5, by + 3.0)
+        cr.rotate(ang)
+        cr.set_source_rgba(sr, sg, sb, 0.18)
+        for sx in (-38.0, 38.0):
+            ellipse_path(cr, sx, 0.0, 24.0, 20.0)
+            cr.fill()
+        ellipse_path(cr, 0.0, 0.0, 16.0, 10.0)
         cr.fill()
         cr.restore()
         draw_ribbon_bow(cr, bx, by, ribbon_ang=ang, scale=1.0)
 
-        cr.rectangle(x + w - 5.0, y + 220.0, 5.0, 48.0)
+        squircle(cr, x + w - 5.5, y + 220.0, 6.0, 48.0, 2.5)
         cr.set_source_rgba(0.20, 0.04, 0.08, 0.85)
         cr.fill()
         cr.restore()
@@ -200,10 +195,9 @@ class SettingsRenderMixin:
         cr.set_line_width(1.6)
         right_panel_path(cr, x + 1.8, y + 1.8, w - 3.6, h - 3.6, max(2.0, r - 1.8), max(2.0, r_inner - 1.8))
         pat_inner = cairo.LinearGradient(x, y, x + w, y + h)
-        pat_inner.add_color_stop_rgba(0.00, 1.0, 1.0, 1.0, 0.40)
-        pat_inner.add_color_stop_rgba(0.45, 1.0, 0.95, 0.98, 0.20)
-        pat_inner.add_color_stop_rgba(0.75, sr, sg, sb, 0.12)
-        pat_inner.add_color_stop_rgba(1.00, sr, sg, sb, 0.24)
+        pat_inner.add_color_stop_rgba(0.00, 1.0, 1.0, 1.0, 0.42)
+        pat_inner.add_color_stop_rgba(0.50, 0.0, 0.0, 0.0, 0.00)
+        pat_inner.add_color_stop_rgba(1.00, sr, sg, sb, 0.18)
         cr.set_source(pat_inner)
         cr.stroke()
         cr.restore()

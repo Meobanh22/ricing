@@ -58,9 +58,11 @@ class Tactile3DTemperatureWidget(Gtk.DrawingArea):
         if self._temp == "Offline":
             markup = "<span font_family='Inter, Sans' weight='800' size='24000'>Offline</span>"
         else:
+            safe_temp = GLib.markup_escape_text(self._temp, -1)
+            safe_unit = GLib.markup_escape_text(self._unit, -1)
             markup = (
-                f"<span font_family='Inter, Sans' weight='900' size='44000'>{self._temp}</span>"
-                f"<span font_family='Inter, Sans' weight='800' size='19000' rise='17000'> {self._unit}</span>"
+                f"<span font_family='Inter, Sans' weight='900' size='44000'>{safe_temp}</span>"
+                f"<span font_family='Inter, Sans' weight='800' size='19000' rise='17000'> {safe_unit}</span>"
             )
         layout.set_markup(markup, -1)
 
@@ -281,7 +283,8 @@ class WeatherForecastWindow(Gtk.Window):
 
     def _update_weather_ui_direct(self, temp_c, icon, forecast_list=None, city=None, desc=None):
         if hasattr(self, 'lbl_hero_icon'):
-            self.lbl_hero_icon.set_markup(f"<span font='50' color='{WINE_RED}'>{icon}</span>")
+            safe_icon = GLib.markup_escape_text(str(icon), -1)
+            self.lbl_hero_icon.set_markup(f"<span font='50' color='{WINE_RED}'>{safe_icon}</span>")
         if hasattr(self, 'tactile_temp'):
             self.tactile_temp.set_temperature(temp_c, "°C")
 
@@ -289,11 +292,15 @@ class WeatherForecastWindow(Gtk.Window):
             for idx, item_data in enumerate(forecast_list):
                 if idx < len(self.forecast_items):
                     lbl_day, lbl_ico, lbl_temp = self.forecast_items[idx]
-                    lbl_day.set_markup(f"<span font='9.5' weight='700' color='{WINE_RED}'>{item_data['day']}</span>")
-                    lbl_ico.set_markup(f"<span font='16' color='{WINE_RED}'>{item_data['icon']}</span>")
+                    safe_day = GLib.markup_escape_text(str(item_data['day']), -1)
+                    safe_ficon = GLib.markup_escape_text(str(item_data['icon']), -1)
+                    safe_max = GLib.markup_escape_text(str(item_data['max']), -1)
+                    safe_min = GLib.markup_escape_text(str(item_data['min']), -1)
+                    lbl_day.set_markup(f"<span font='9.5' weight='700' color='{WINE_RED}'>{safe_day}</span>")
+                    lbl_ico.set_markup(f"<span font='16' color='{WINE_RED}'>{safe_ficon}</span>")
                     lbl_temp.set_markup(
-                        f"<span font='9' weight='700' color='{WINE_RED}'>{item_data['max']}°</span> "
-                        f"<span font='8.5' color='{MUTED_PINK}'>{item_data['min']}°</span>"
+                        f"<span font='9' weight='700' color='{WINE_RED}'>{safe_max}°</span> "
+                        f"<span font='8.5' color='{MUTED_PINK}'>{safe_min}°</span>"
                     )
         return False
 

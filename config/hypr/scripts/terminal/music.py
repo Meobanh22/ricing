@@ -817,9 +817,13 @@ class HyprlandVisibilityWatcher:
             while p > 1:
                 try:
                     with open(f"/proc/{p}/stat", "r") as f:
-                        ppid = int(f.read().split()[3])
-                        p = ppid
-                        pids.add(p)
+                        stat_data = f.read()
+                    rparen = stat_data.rfind(")")
+                    if rparen == -1:
+                        break
+                    ppid = int(stat_data[rparen + 2:].split()[1])
+                    p = ppid
+                    pids.add(p)
                 except Exception:
                     break
 
@@ -848,6 +852,7 @@ class HyprlandVisibilityWatcher:
             while True:
                 data = self.event_sock.recv(4096)
                 if not data:
+                    self.close()
                     break
                 text = data.decode("utf-8", errors="ignore")
                 for line in text.split("\n"):
@@ -860,11 +865,7 @@ class HyprlandVisibilityWatcher:
         except (BlockingIOError, InterruptedError):
             pass
         except Exception:
-            try:
-                self.event_sock.close()
-            except Exception:
-                pass
-            self.event_sock = None
+            self.close()
 
         if needs_refresh or (time.monotonic() - self.last_full_check > 5.0):
             self.refresh_full()
@@ -1293,6 +1294,18 @@ class LyricsApp:
             lines.append(left_padding + ''.join(cells) + RESET + right_padding)
         return lines
 
+    @staticmethod
+    def _run_playerctl(action):
+        try:
+            subprocess.run(
+                ['playerctl', action],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=1.5,
+            )
+        except (OSError, subprocess.SubprocessError):
+            pass
+
     def handle_key(self, key):
         if key in ('\t', 'v', 'V') and self.local_player is not None:
             self.mode_requested = 'library'
@@ -1309,17 +1322,17 @@ class LyricsApp:
             if self.local_player is not None:
                 self.local_player.toggle()
             else:
-                subprocess.run(['playerctl', 'play-pause'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self._run_playerctl('play-pause')
         elif key in ('n', 'N'):
             if self.local_player is not None:
                 self.local_player.next()
             else:
-                subprocess.run(['playerctl', 'next'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self._run_playerctl('next')
         elif key in ('p', 'P'):
             if self.local_player is not None:
                 self.local_player.previous()
             else:
-                subprocess.run(['playerctl', 'previous'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self._run_playerctl('previous')
         elif key in ('h', 'l') and self.local_player is not None:
             self.local_player.seek(-5 if key == 'h' else 5)
         elif key == '\x1b[D' or key == '-':  # Delay lyrics by 0.5s.

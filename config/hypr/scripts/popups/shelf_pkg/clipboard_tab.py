@@ -194,9 +194,9 @@ class ShelfClipboardMixin:
         lbl_p = Gtk.Label()
         if item.get("is_pinned"):
             btn_pin.get_style_context().add_class("pinned")
-            lbl_p.set_markup(f"<span font='10.5' color='{VIVID_RED}'>󰤲</span>")
+            lbl_p.set_markup("<span font='10.5'>󰤲</span>")
         else:
-            lbl_p.set_markup(f"<span font='10.5' color='{VIVID_RED}'>󰤱</span>")
+            lbl_p.set_markup("<span font='10.5'>󰤱</span>")
         btn_pin.add(lbl_p)
         btn_pin.connect("clicked", lambda b: self.toggle_pin_clip(item))
         btn_pin.connect("enter-notify-event", lambda w, e: self.hide_popout())
@@ -206,9 +206,9 @@ class ShelfClipboardMixin:
             btn_zoom = Gtk.Button()
             btn_zoom.set_relief(Gtk.ReliefStyle.NONE)
             btn_zoom.get_style_context().add_class("flat")
-            btn_zoom.get_style_context().add_class("chip-btn-del")
+            btn_zoom.get_style_context().add_class("chip-btn-zoom")
             lbl_z = Gtk.Label()
-            lbl_z.set_markup(f"<span font='9.5' color='{VIVID_RED}'>󰍉</span>")
+            lbl_z.set_markup("<span font='9.5'>󰍉</span>")
             btn_zoom.add(lbl_z)
             btn_zoom.connect("clicked", lambda b: self.open_image_lightbox(item, is_shelf=False))
             btn_zoom.connect("enter-notify-event", lambda w, e: self.hide_popout())
@@ -219,7 +219,7 @@ class ShelfClipboardMixin:
         btn_del.get_style_context().add_class("flat")
         btn_del.get_style_context().add_class("chip-btn-del")
         lbl_x = Gtk.Label()
-        lbl_x.set_markup(f"<span font='9.5' color='{WINE_RED}'>✕</span>")
+        lbl_x.set_markup("<span font='9.5'>✕</span>")
         btn_del.add(lbl_x)
         btn_del.connect("clicked", lambda b: self.delete_clip(item))
         btn_del.connect("enter-notify-event", lambda w, e: self.hide_popout())
@@ -319,7 +319,7 @@ class ShelfClipboardMixin:
         except Exception:
             pass
 
-    def check_cliphist_update(self):
+    def _invalidate_clip_cache_if_stale(self) -> bool:
         if os.path.exists(CLIPHIST_DB):
             try:
                 mtime = os.path.getmtime(CLIPHIST_DB)
@@ -328,8 +328,14 @@ class ShelfClipboardMixin:
                     self._raw_clips_cache = None
                     self._clip_thumb_cache.clear()
                     self._clip_raw_cache.clear()
-                    if self.get_visible() and self.active_tab == "clip":
-                        self.refresh_clipboard()
+                    return True
             except Exception:
                 pass
+        return False
+
+    def check_cliphist_update(self):
+        if not self.get_visible():
+            return True
+        if self._invalidate_clip_cache_if_stale() and self.active_tab == "clip":
+            self.refresh_clipboard()
         return True

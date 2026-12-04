@@ -4,13 +4,7 @@
 // 1. Enable custom stylesheets (userChrome.css & userContent.css)
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 
-// 2. Enable @-moz-document in userContent.css for styling about:newtab and internal pages
-user_pref("layout.css.moz-document.content.enabled", true);
-
-// 3. Enable SVG context properties for custom colors in toolbar icons
-user_pref("svg.context-properties.content.enabled", true);
-
-// 4. Reset active theme to default dark base so userChrome can style everything cleanly
+// 2. Reset active theme to default dark base so userChrome can style everything cleanly
 user_pref("extensions.activeThemeID", "default-theme@mozilla.org");
 user_pref("layout.css.prefers-color-scheme.content-override", 0);
 user_pref("ui.systemUsesDarkTheme", 1);

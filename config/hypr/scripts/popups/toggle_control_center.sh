@@ -24,8 +24,8 @@ if [ -f "$PID_FILE" ]; then
 fi
 
 # Fallback: if PID file is stale, use pkill on python process
-if pgrep -x "python3" -f "control_center.py" > /dev/null 2>&1; then
-    pkill -15 -f "control_center.py" 2>/dev/null || true
+if pgrep -f "python3.*popups/control_center\.py" > /dev/null 2>&1; then
+    pkill -15 -f "python3.*popups/control_center\.py" 2>/dev/null || true
     rm -f "$PID_FILE"
     exit 0
 fi

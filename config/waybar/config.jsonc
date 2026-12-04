@@ -25,12 +25,6 @@
     "custom/power"
   ],
 
-  "custom/menu": {
-    "format": "<span color='#DC1A36'>󰙸</span> <span color='#FFF0F5'><b>Apps</b></span>",
-    "tooltip": false,
-    "on-click": "~/.config/hypr/scripts/system/OpenApps.sh"
-  },
-
   "hyprland/workspaces": {
     "disable-scroll": true,
     "all-outputs": true,
@@ -55,13 +49,12 @@
   "custom/media": {
     "format": "{}",
     "return-type": "json",
-    "exec": "python3 ~/.config/hypr/scripts/system/get_media.py",
-    "interval": 1,
+    "exec": "python3 ~/.config/hypr/scripts/system/get_media.py --follow",
+    "restart-interval": 5,
     "tooltip": false,
     "on-click": "bash ~/.config/hypr/scripts/terminal/toggle_music.sh",
     "on-click-right": "playerctl play-pause",
     "on-click-middle": "playerctl next",
-    "signal": 7,
     "escape": true
   },
 
@@ -74,7 +67,7 @@
 
   "custom/ime": {
     "exec": "~/.config/hypr/scripts/system/get_ime.sh",
-    "interval": 1,
+    "interval": 3,
     "format": "{}",
     "return-type": "json",
     "tooltip": false,

@@ -103,7 +103,7 @@
     background-color: var(--deep-wine) !important;
     border: 1px solid var(--pure-white-12) !important;
     border-bottom: 2px solid var(--vivid-red) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+    box-shadow: none !important;
 }
 
 .tabbrowser-tab[selected="true"] .tab-label {
@@ -215,7 +215,11 @@ toolbarbutton.bookmark-item:not(.subviewbutton),
     background-color: var(--dark-wine) !important;
 }
 
-#tabbrowser-tabbox,
+#tabbrowser-tabbox {
+    padding: 0 !important;
+    background-color: var(--dark-wine) !important;
+}
+
 #tabbrowser-tabpanels {
     padding: 8px !important;
     background-color: var(--dark-wine) !important;
@@ -225,7 +229,7 @@ toolbarbutton.bookmark-item:not(.subviewbutton),
 #tabbrowser-tabpanels .browserSidebarContainer {
     border-radius: 12px !important;
     border: 1px solid var(--pure-white-12) !important;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.40) !important;
+    box-shadow: none !important;
     overflow: hidden !important;
     clip-path: inset(0 round 12px) !important;
     background-color: var(--plum-slate) !important;
@@ -262,8 +266,8 @@ menupopup > menu {
     color: var(--cream-white) !important;
 }
 
-menupopup > menuitem:_moz-menuactive,
-menupopup > menu:_moz-menuactive,
+menupopup > menuitem[_moz-menuactive="true"],
+menupopup > menu[_moz-menuactive="true"],
 menupopup > menuitem:hover,
 menupopup > menu:hover {
     background-color: var(--light-wine) !important;

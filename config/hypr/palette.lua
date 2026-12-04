@@ -6,6 +6,7 @@ return {
     deep_wine            = "rgb(2A1A1E)",
     soft_wine            = "rgb(301F20)",
     light_wine           = "rgb(3A222A)",
+    plum_slate           = "rgb(241C20)",
     dark_ruby            = "rgb(4D0A1C)",
     wine_red             = "rgb(851733)",
     vivid_red            = "rgb(DC1A36)",

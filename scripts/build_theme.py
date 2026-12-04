@@ -297,6 +297,7 @@ $dark_wine            = {hypr_colors['dark_wine']}
 $deep_wine            = {hypr_colors['deep_wine']}
 $soft_wine            = {hypr_colors['soft_wine']}
 $light_wine           = {hypr_colors['light_wine']}
+$plum_slate           = {hypr_colors['plum_slate']}
 $dark_ruby            = {hypr_colors['dark_ruby']}
 $wine_red             = {hypr_colors['wine_red']}
 $vivid_red            = {hypr_colors['vivid_red']}
@@ -338,6 +339,7 @@ return {{
     deep_wine            = "{hypr_colors['deep_wine']}",
     soft_wine            = "{hypr_colors['soft_wine']}",
     light_wine           = "{hypr_colors['light_wine']}",
+    plum_slate           = "{hypr_colors['plum_slate']}",
     dark_ruby            = "{hypr_colors['dark_ruby']}",
     wine_red             = "{hypr_colors['wine_red']}",
     vivid_red            = "{hypr_colors['vivid_red']}",
@@ -387,6 +389,7 @@ return {{
     soft-wine-95:       {palette['soft_wine_95']};
     light-wine:         {palette['light_wine']};
     light-wine-98:      {palette['light_wine_98']};
+    plum-slate:         {palette['plum_slate']};
     dark-ruby:          {palette['dark_ruby']};
     wine-red:           {palette['wine_red']};
     vivid-red:          {palette['vivid_red']};
@@ -743,12 +746,12 @@ color1 {vivid_red}
 color9 {light_red}
 
 # Green
-color2 {sky_blue}
-color10 {sky_blue}
+color2 {soft_green}
+color10 {soft_green}
 
 # Yellow
-color3 {light_red}
-color11 {light_red}
+color3 {warm_yellow}
+color11 {warm_yellow}
 
 # Blue
 color4 {sky_blue}
@@ -759,8 +762,8 @@ color5 {soft_pink}
 color13 {soft_pink}
 
 # Cyan
-color6 {sky_blue}
-color14 {muted_pink}
+color6 {light_cyan}
+color14 {light_cyan}
 
 # White
 color7 {cream_white}

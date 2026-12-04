@@ -9,9 +9,21 @@ TIME_FILE="/tmp/wf-recorder.time"
 
 # 1. Stop recording if already running (Toggle off)
 if pgrep -x "wf-recorder" >/dev/null 2>&1; then
-    killall -s SIGINT wf-recorder 2>/dev/null || true
-    sleep 0.6
-    rm -f "$PID_FILE"
+    REC_PID=""
+    if [ -f "$PID_FILE" ]; then
+        REC_PID="$(cat "$PID_FILE" 2>/dev/null || true)"
+    fi
+    if [[ "$REC_PID" =~ ^[0-9]+$ ]] && kill -0 "$REC_PID" 2>/dev/null; then
+        kill -INT "$REC_PID" 2>/dev/null || true
+    else
+        pkill -INT -x wf-recorder 2>/dev/null || true
+    fi
+    for _ in $(seq 1 30); do
+        if ! pgrep -x "wf-recorder" >/dev/null 2>&1; then
+            break
+        fi
+        sleep 0.1
+    done
     rm -f "$PID_FILE" "$TIME_FILE"
     pkill -RTMIN+9 waybar 2>/dev/null || true
     LATEST_VIDEO="$(ls -t "$VIDEOS_DIR"/*.mp4 2>/dev/null | head -n 1)"
@@ -65,7 +77,6 @@ if [ "$MODE" = "area" ]; then
 fi
 
 # 5. Start recording
-notify-send -a "Screen Recorder" -i media-record "󰻃 Recording Started..." "Mode: $MODE | Sound: $AUDIO\nPress shortcut again to finish."
 notify-send -a "Screen Recorder" -i media-record "󰻃 Recording Started..." "Mode: $MODE | Sound: $AUDIO\nClick REC on Waybar or press shortcut to finish."
 date +%s > "$TIME_FILE"
 wf-recorder "${GEOM_ARGS[@]}" "${AUDIO_ARGS[@]}" -f "$OUTPUT_FILE" &

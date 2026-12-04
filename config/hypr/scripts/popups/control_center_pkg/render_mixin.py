@@ -360,7 +360,8 @@ class ControlCenterRenderMixin:
 
             l_txt.set_width(int((col_w - 34.0) * Pango.SCALE))
             l_txt.set_ellipsize(Pango.EllipsizeMode.END)
-            l_txt.set_markup(f"<span color='{self.c_accent}'>{val}</span>", -1)
+            safe_val = GLib.markup_escape_text(str(val), -1)
+            l_txt.set_markup(f"<span color='{self.c_accent}'>{safe_val}</span>", -1)
             cr.move_to(txt_x, c_y + 20.0)
             PangoCairo.show_layout(cr, l_txt)
             cr.restore()
@@ -522,11 +523,13 @@ class ControlCenterRenderMixin:
         l_st = PangoCairo.create_layout(cr)
         l_st.set_font_description(Pango.FontDescription("JetBrains Mono Nerd Font Bold 10"))
         if self.wifi_status_msg:
-            l_st.set_markup(f"<span color='{self.c_accent}'><b>{self.wifi_status_msg}</b></span>", -1)
+            safe_msg = GLib.markup_escape_text(str(self.wifi_status_msg), -1)
+            l_st.set_markup(f"<span color='{self.c_accent}'><b>{safe_msg}</b></span>", -1)
             cr.move_to(content_x, 238.0)
             PangoCairo.show_layout(cr, l_st)
         elif self.wifi_ssid:
-            l_st.set_markup(f"<span color='{DARK_WINE}' alpha='80%'>Connected: </span><span color='{self.c_accent}'><b>{self.wifi_ssid}</b></span>", -1)
+            safe_ssid = GLib.markup_escape_text(str(self.wifi_ssid), -1)
+            l_st.set_markup(f"<span color='{DARK_WINE}' alpha='80%'>Connected: </span><span color='{self.c_accent}'><b>{safe_ssid}</b></span>", -1)
             cr.move_to(content_x, 238.0)
             PangoCairo.show_layout(cr, l_st)
 
@@ -565,7 +568,8 @@ class ControlCenterRenderMixin:
 
         l_pssid = PangoCairo.create_layout(cr)
         l_pssid.set_font_description(Pango.FontDescription("JetBrains Mono Nerd Font Bold 11"))
-        l_pssid.set_markup(f"<span color='{DARK_WINE}' alpha='75%'>Network: </span><span color='{self.c_accent}'><b>{self.wifi_password_prompt_ssid}</b></span>", -1)
+        safe_prompt_ssid = GLib.markup_escape_text(str(self.wifi_password_prompt_ssid), -1)
+        l_pssid.set_markup(f"<span color='{DARK_WINE}' alpha='75%'>Network: </span><span color='{self.c_accent}'><b>{safe_prompt_ssid}</b></span>", -1)
         cr.move_to(content_x, 298.0)
         PangoCairo.show_layout(cr, l_pssid)
 
@@ -651,18 +655,20 @@ class ControlCenterRenderMixin:
 
             ssid_str = net.get("ssid", "Unknown")
             ssid_disp = (ssid_str[:17] + "…") if len(ssid_str) > 18 else ssid_str
+            safe_ssid_disp = GLib.markup_escape_text(str(ssid_disp), -1)
             l_nm = PangoCairo.create_layout(cr)
             l_nm.set_font_description(Pango.FontDescription("JetBrains Mono Nerd Font Bold 11.5"))
             nm_col = self.c_accent if is_active else (DARK_RUBY if is_hover else DARK_WINE)
-            l_nm.set_markup(f"<span color='{nm_col}'>{ssid_disp}</span>", -1)
+            l_nm.set_markup(f"<span color='{nm_col}'>{safe_ssid_disp}</span>", -1)
             cr.move_to(content_x + 36.0, item_y)
             PangoCairo.show_layout(cr, l_nm)
 
             sec_str = net.get("security", "")
             sec_disp = sec_str.replace("WPA1", "").replace("WPA2", "WPA2").strip() if sec_str and sec_str != "--" else "Open"
+            safe_sec_disp = GLib.markup_escape_text(str(sec_disp), -1)
             l_inf = PangoCairo.create_layout(cr)
             l_inf.set_font_description(Pango.FontDescription("JetBrains Mono Nerd Font 9.5"))
-            l_inf.set_markup(f"<span color='{DARK_WINE}' alpha='70%'>{sig}%  •  {sec_disp}</span>", -1)
+            l_inf.set_markup(f"<span color='{DARK_WINE}' alpha='70%'>{sig}%  •  {safe_sec_disp}</span>", -1)
             cr.move_to(content_x + 36.0, item_y + 21.0)
             PangoCairo.show_layout(cr, l_inf)
 

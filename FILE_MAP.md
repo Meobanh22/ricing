@@ -13,7 +13,7 @@ Tài liệu này tổng hợp chức năng của từng file trong repo để b�
 | Đổi **phím tắt, window rule, autostart, animation** Hyprland | [`config/hypr/hyprland.lua`](config/hypr/hyprland.lua) | Cấu hình Lua Engine cho Hyprland v0.56+ |
 | Sửa **thanh trạng thái Waybar** | [`config/waybar/config.jsonc`](config/waybar/config.jsonc), [`config/waybar/style.css`](config/waybar/style.css) | Icon Poképuff lấy từ `scripts/generate_pokepuffs.py` |
 | Sửa **màn hình khóa** | [`config/hypr/hyprlock.conf`](config/hypr/hyprlock.conf) | Tự import `palette.conf` |
-| Sửa **Control Center & Thông báo** (`Super + N`) | [`config/hypr/scripts/popups/control_center.py`](config/hypr/scripts/popups/control_center.py) + `control_center_pkg/` | CSS phụ trợ ở `config/hypr/styles/control_center.css` |
+| Sửa **Control Center & Thông báo** (`Super + N`) | [`config/hypr/scripts/popups/control_center.py`](config/hypr/scripts/popups/control_center.py) + `control_center_pkg/` | Vẽ trực tiếp bằng Cairo + `ui_core` |
 | Sửa **Shelf — Clipboard & Ghim file** (`Super + V` / `D`) | [`config/hypr/scripts/popups/shelf.py`](config/hypr/scripts/popups/shelf.py) + `shelf_pkg/` | CSS phụ trợ ở `config/hypr/styles/shelf.css` |
 | Sửa **Settings nắp gập** (`Super + P`) | [`config/hypr/scripts/popups/settings.py`](config/hypr/scripts/popups/settings.py) + `settings_pkg/` | Dùng thư viện `ui_core` + `settings_pkg/` |
 | Sửa **Widget nền Desktop** (Profile, Thời tiết, Lịch) | [`config/hypr/scripts/widgets/desktop_widgets.py`](config/hypr/scripts/widgets/desktop_widgets.py) + `panels/` | Tọa độ thời tiết mặc định trong `config/hypr/weather_location.json` |
@@ -53,6 +53,7 @@ flowchart LR
 | [`scripts/build_theme.py`](scripts/build_theme.py) | Đọc `config/theme/tokens.json` và biên dịch ra toàn bộ file palette/theme cho Waybar, Hyprland (`.conf` & `.lua`), Rofi, GTK 3/4, SwayNC, Wlogout, Python (`palette.py`), Btop, Cava, Kitty, Fastfetch, Firefox. |
 | [`scripts/theme_manager.py`](scripts/theme_manager.py) | Quản lý preset theme và đồng bộ bảng màu hệ thống qua CLI. |
 | [`scripts/generate_pokepuffs.py`](scripts/generate_pokepuffs.py) | Sinh cặp icon SVG/PNG Poképuff (active, hover, inactive) cho Waybar và thư mục `assets/icons/`. |
+| [`scripts/generate_icon_theme.py`](scripts/generate_icon_theme.py) | Sinh bộ icon thư mục & audio `serena-wine` (SVG/PNG) từ `tokens.json` và kế thừa Adwaita. |
 | [`scripts/sync.sh`](scripts/sync.sh) | Script đồng bộ chính giữa `config/` ↔ `~/.config/`, copy avatar/wallpaper/icon/cursor, build theme, hot-reload Hyprland/Waybar/Fcitx5/Kitty/SwayNC/Desktop widgets; hỗ trợ `--pull` và `--diff`. |
 | [`scripts/enable_autologin.sh`](scripts/enable_autologin.sh) | Cấu hình TTY1 autologin phục vụ vào thẳng Hyprland + Hyprlock mượt khi khởi động. |
 
@@ -83,7 +84,6 @@ flowchart LR
 | [`config/hypr/weather_location.json`](config/hypr/weather_location.json) | Cấu hình tọa độ/thành phố mặc định (`Hanoi`) và chế độ tự dò vị trí cho widget thời tiết. |
 | [`config/hypr/serena_lock_avatar.png`](config/hypr/serena_lock_avatar.png) | Ảnh avatar dùng trên màn hình khóa Hyprlock. |
 | [`config/hypr/styles/palette.css`](config/hypr/styles/palette.css) | Định nghĩa `@define-color` dùng chung cho GTK CSS của các popup/widget (tự sinh). |
-| [`config/hypr/styles/control_center.css`](config/hypr/styles/control_center.css) | CSS riêng cho `control_center.py`. |
 | [`config/hypr/styles/desktop_widgets.css`](config/hypr/styles/desktop_widgets.css) | CSS riêng cho các widget nền desktop (`desktop_widgets.py`). |
 | [`config/hypr/styles/shelf.css`](config/hypr/styles/shelf.css) | CSS riêng cho cửa sổ Shelf & Clipboard (`shelf.py`). |
 

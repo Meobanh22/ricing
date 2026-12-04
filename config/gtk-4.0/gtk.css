@@ -92,6 +92,12 @@ button:hover {
     color: @cream_white;
 }
 
+button:focus-visible {
+    outline: 1px solid @vivid_red;
+    outline-offset: -2px;
+    border-color: @vivid_red;
+}
+
 button:checked,
 button:active {
     background-color: @vivid_red;
@@ -157,6 +163,12 @@ listview row:hover,
 columnview row:hover,
 listbox row:hover {
     background-color: @light_wine_98;
+}
+
+listview row:focus-visible,
+listbox row:focus-visible {
+    outline: 1px solid @vivid_red;
+    outline-offset: -2px;
 }
 
 listview row:selected,
@@ -243,6 +255,14 @@ scale > trough > slider {
     border-radius: 50%;
 }
 
+switch:focus-visible,
+checkbutton:focus-visible,
+radiobutton:focus-visible,
+scale:focus-visible {
+    outline: 1px solid @vivid_red;
+    outline-offset: 2px;
+}
+
 /* === POPOVERS, TABS, TOOLTIPS & TOASTS === */
 popover > contents,
 popover.menu > contents,
@@ -280,6 +300,11 @@ tabbar tab:selected,
 notebook > header tab:checked {
     background-color: @light_wine_98;
     color: @cream_white;
+}
+
+tabbar tab:focus-visible {
+    outline: 1px solid @vivid_red;
+    outline-offset: -2px;
 }
 
 toast {

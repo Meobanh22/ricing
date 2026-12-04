@@ -102,8 +102,9 @@ class HyprlandAppTracker:
 
         try:
             out = subprocess.check_output(["hyprctl", "cursorpos"], timeout=0.5).decode("utf-8").strip()
-            pos = tuple(int(x.strip()) for x in out.split(",") if x.strip().isdigit())
-            if len(pos) == 2:
+            parts = [x.strip() for x in out.split(",")]
+            if len(parts) == 2:
+                pos = (int(parts[0]), int(parts[1]))
                 if self.last_cursor_pos != pos:
                     self.last_cursor_pos = pos
                     self.last_activity_time = now
@@ -123,10 +124,11 @@ class HyprlandAppTracker:
             url = ""
             if is_browser_app(self.current_class):
                 now_m = time.monotonic()
-                if (now_m - self.last_tabs_fetch > 30.0) or (self.current_title not in self.cached_tabs):
+                clean_t = clean_window_title(self.current_title, self.current_class)
+                cache_miss = (clean_t not in self.cached_tabs) and (self.current_title not in self.cached_tabs)
+                if (now_m - self.last_tabs_fetch > 30.0) or (cache_miss and (now_m - self.last_tabs_fetch >= 5.0)):
                     self.cached_tabs = FirefoxTabResolver.get_open_tabs()
                     self.last_tabs_fetch = now_m
-                clean_t = clean_window_title(self.current_title, self.current_class)
                 url = self.cached_tabs.get(clean_t) or self.cached_tabs.get(self.current_title) or FirefoxTabResolver.guess_url_from_title(clean_t)
             self.db.record_usage(self.boot_id, today_str, self.current_class, self.current_title, elapsed, url=url)
 

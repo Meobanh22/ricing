@@ -70,7 +70,7 @@ class ShelfFilesMixin:
         banner_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         banner_box.set_halign(Gtk.Align.CENTER)
         lbl_b_icon = Gtk.Label()
-        lbl_b_icon.set_markup(f"<span font='11.5' color='{VIVID_RED}'>󰉍</span>  <span font='10.5' color='{SOFT_PINK}'>Drop files/images here to add</span>")
+        lbl_b_icon.set_markup(f"<span font='11.5' color='{VIVID_RED}'>󰉍</span>  <span font='10.5' color='{WINE_RED}'>Drop files/images here to add</span>")
         banner_box.pack_start(lbl_b_icon, False, False, 0)
         self.drop_banner.add(banner_box)
         self.content_shelf_box.pack_start(self.drop_banner, False, False, 0)
@@ -172,9 +172,9 @@ class ShelfFilesMixin:
             btn_zoom = Gtk.Button()
             btn_zoom.set_relief(Gtk.ReliefStyle.NONE)
             btn_zoom.get_style_context().add_class("flat")
-            btn_zoom.get_style_context().add_class("chip-btn-del")
+            btn_zoom.get_style_context().add_class("chip-btn-zoom")
             lbl_z = Gtk.Label()
-            lbl_z.set_markup(f"<span font='9.5' color='{VIVID_RED}'>󰍉</span>")
+            lbl_z.set_markup("<span font='9.5'>󰍉</span>")
             btn_zoom.add(lbl_z)
             btn_zoom.connect("clicked", lambda b: self.open_image_lightbox(fpath, is_shelf=True))
             btn_zoom.connect("enter-notify-event", lambda w, e: self.hide_popout())
@@ -185,7 +185,7 @@ class ShelfFilesMixin:
         btn_del.get_style_context().add_class("flat")
         btn_del.get_style_context().add_class("chip-btn-del")
         lbl_x = Gtk.Label()
-        lbl_x.set_markup(f"<span font='9.5' color='{WINE_RED}'>✕</span>")
+        lbl_x.set_markup("<span font='9.5'>✕</span>")
         btn_del.add(lbl_x)
         btn_del.connect("clicked", lambda b: self.remove_shelf_file(fpath))
         btn_del.connect("enter-notify-event", lambda w, e: self.hide_popout())
@@ -209,7 +209,7 @@ class ShelfFilesMixin:
                 lbl_fb = Gtk.Label(label="[Image]")
                 lbl_fb.get_style_context().add_class("chip-text")
                 preview_box.pack_start(lbl_fb, True, True, 0)
-        elif category in ("code", "doc"):
+        elif category == "code" or os.path.splitext(fpath.lower())[1] in (".txt", ".md", ".log", ".csv"):
             preview_text = ""
             try:
                 with open(fpath, "r", encoding="utf-8", errors="replace") as f:
@@ -260,8 +260,24 @@ class ShelfFilesMixin:
         bottom_row.pack_end(btn_copy, False, False, 0)
         vbox.pack_end(bottom_row, False, False, 0)
 
+        drag_state = {"dragging": False}
+
+        def _on_drag_begin(w, ctx):
+            drag_state["dragging"] = True
+            self.hide_popout()
+
+        def _on_drag_end(w, ctx):
+            drag_state["dragging"] = False
+
+        def _on_button_press(w, e):
+            drag_state["dragging"] = False
+            return False
+
         event_box.add(vbox)
-        event_box.connect("button-press-event", lambda w, e: self.on_shelf_chip_clicked(fpath, e))
+        event_box.connect("drag-begin", _on_drag_begin)
+        event_box.connect("drag-end", _on_drag_end)
+        event_box.connect("button-press-event", _on_button_press)
+        event_box.connect("button-release-event", lambda w, e: self.on_shelf_chip_released(w, fpath, e, drag_state))
         event_box.connect("enter-notify-event", lambda w, e: self.schedule_popout(w, None, is_shelf=True, fpath=fpath))
         event_box.connect("leave-notify-event", lambda w, e: self.cancel_popout(w))
         return event_box
@@ -273,6 +289,14 @@ class ShelfFilesMixin:
         lbl_big.set_markup(f"<span font='28' color='{VIVID_RED}'>{icon}</span>")
         icon_box.pack_start(lbl_big, False, False, 0)
         container.pack_start(icon_box, True, True, 0)
+
+    def on_shelf_chip_released(self, widget, fpath, event, drag_state):
+        if event.button != 1 or drag_state["dragging"]:
+            return False
+        alloc = widget.get_allocation()
+        if 0 <= event.x <= alloc.width and 0 <= event.y <= alloc.height:
+            subprocess.Popen(["xdg-open", fpath])
+        return False
 
     def on_shelf_chip_clicked(self, fpath, event):
         if event.button == 1:

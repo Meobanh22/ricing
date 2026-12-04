@@ -37,7 +37,7 @@ class ShelfWindow(
     ShelfFilesMixin,
     ShelfPopoutMixin,
 ):
-    def __init__(self, initial_tab="clip"):
+    def __init__(self, initial_tab="clip", daemon_mode=False):
         super().__init__(type=Gtk.WindowType.TOPLEVEL, title="Shelf")
         self.set_name("shelf-window")
         self.set_wmclass("shelf", "shelf")
@@ -95,6 +95,8 @@ class ShelfWindow(
         self._thread_pool = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="shelf_worker")
         self._clip_thumb_cache = {}
         self._clip_raw_cache = {}
+        self._clip_poll_id = None
+        self._toast_timer_id = None
 
         self.ensure_cliphist_daemon()
         self.build_ui()
@@ -105,9 +107,8 @@ class ShelfWindow(
         self.drag_dest_set(Gtk.DestDefaults.ALL, DROP_TARGETS, Gdk.DragAction.COPY | Gdk.DragAction.MOVE)
         self.connect("drag-data-received", self.on_window_drag_data_received)
 
-        self.switch_tab(initial_tab)
-        GLib.timeout_add(150, self.check_mode_change)
-        GLib.timeout_add(300, self.check_cliphist_update)
+        if not daemon_mode:
+            self.switch_tab(initial_tab)
         GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.on_sigusr1)
 
     def on_window_draw(self, widget, cr):
@@ -192,8 +193,10 @@ class ShelfWindow(
         self.header_actions_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
 
         self.btn_stash_clip = Gtk.Button()
+        self.btn_stash_clip.set_no_show_all(True)
         self.lbl_stash = Gtk.Label()
         self.lbl_stash.set_markup(f"<span font='11' color='{VIVID_RED}'>󰅍</span>  <span color='{WINE_RED}'>Stash</span>")
+        self.lbl_stash.show()
         self.btn_stash_clip.add(self.lbl_stash)
         self.btn_stash_clip.get_style_context().add_class("action-btn")
         self.btn_stash_clip.connect("clicked", self.on_stash_clipboard_clicked)
@@ -293,9 +296,36 @@ class ShelfWindow(
             txt = f"<span font='12' color='{VIVID_RED}'>󰏖</span>   <span color='{WINE_RED}'>Shelf{suffix}</span>"
         self.lbl_tab_shelf.set_markup(txt)
 
+    def _start_clip_poll(self):
+        if self._clip_poll_id is None:
+            self._clip_poll_id = GLib.timeout_add(1000, self.check_cliphist_update)
+
+    def _stop_clip_poll(self):
+        if self._clip_poll_id is not None:
+            try:
+                GLib.source_remove(self._clip_poll_id)
+            except Exception:
+                pass
+            self._clip_poll_id = None
+
+    def _cancel_toast_timer(self):
+        if self._toast_timer_id is not None:
+            try:
+                GLib.source_remove(self._toast_timer_id)
+            except Exception:
+                pass
+            self._toast_timer_id = None
+
     def show_toast(self, message):
+        self._cancel_toast_timer()
         self.lbl_status.set_text(message)
-        GLib.timeout_add(2000, lambda: self.lbl_status.set_text(""))
+
+        def _clear_toast():
+            self.lbl_status.set_text("")
+            self._toast_timer_id = None
+            return False
+
+        self._toast_timer_id = GLib.timeout_add(2000, _clear_toast)
 
     def check_mode_change(self):
         if os.path.exists(MODE_FILE):
@@ -331,11 +361,9 @@ class ShelfWindow(
 
     def show_window(self, mode=None):
         target = mode or self.active_tab
+        self._invalidate_clip_cache_if_stale()
         self.switch_tab(target)
-        if target == "clip":
-            self.refresh_clipboard()
-        else:
-            self.refresh_shelf()
+        self._start_clip_poll()
         self.show_all()
         self.present()
         if target == "clip":
@@ -352,6 +380,8 @@ class ShelfWindow(
         return False
 
     def close_window(self):
+        self._stop_clip_poll()
+        self._cancel_toast_timer()
         self.hide_popout()
         if self.lightbox_win:
             self.lightbox_win.destroy()
@@ -367,6 +397,8 @@ class ShelfWindow(
         self.destroy()
 
     def on_destroy(self, widget):
+        self._stop_clip_poll()
+        self._cancel_toast_timer()
         if hasattr(self, '_thread_pool') and self._thread_pool:
             try:
                 self._thread_pool.shutdown(wait=False, cancel_futures=True)
@@ -414,7 +446,7 @@ def main():
         pass
 
     try:
-        win = ShelfWindow(initial_tab=mode)
+        win = ShelfWindow(initial_tab=mode, daemon_mode=daemon_mode)
         with open(PID_FILE, "w") as f:
             f.write(str(os.getpid()))
 
@@ -426,7 +458,7 @@ def main():
             win.hide()
         else:
             win.show_all()
-            win.switch_tab(mode)
+            win._start_clip_poll()
             if mode == "clip":
                 GLib.idle_add(win.clip_search.grab_focus)
 

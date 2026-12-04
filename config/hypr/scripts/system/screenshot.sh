@@ -11,14 +11,22 @@ MODE=${1:-area}
 case "$MODE" in
     area)
         # Capture selected area (Super + Shift + S or PrintScreen)
-        grim -g "$(slurp)" - | tee "$FILE" | wl-copy --type image/png
+        GEOM="$(slurp 2>/dev/null)"
+        if [ -z "$GEOM" ]; then
+            exit 0
+        fi
+        grim -g "$GEOM" - | tee "$FILE" | wl-copy --type image/png
         if [ ! -s "$FILE" ]; then
             rm -f "$FILE"
         fi
         ;;
     edit)
         # Capture selected area and open in Swappy editor
-        grim -g "$(slurp)" - | swappy -f -
+        GEOM="$(slurp 2>/dev/null)"
+        if [ -z "$GEOM" ]; then
+            exit 0
+        fi
+        grim -g "$GEOM" - | swappy -f -
         ;;
     full)
         # Capture fullscreen

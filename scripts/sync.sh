@@ -81,13 +81,13 @@ sync_push() {
     mkdir -p "$HOME/Pictures/wallpapers"
 
     # Synchronize tracked configurations
-    echo -e "${YELLOW}📦 [1/4] Synchronizing configuration files...${NC}"
+    echo -e "${YELLOW}📦 [1/3] Synchronizing configuration files...${NC}"
 
     # Clean up obsolete flat scripts and relocated services
     rm -f "$HOME/.config/hypr/scripts/"*.py "$HOME/.config/hypr/scripts/"*.sh "$HOME/.config/hypr/scripts/"*.bak 2>/dev/null || true
     rm -f "$HOME/.config/hypr/scripts/services/music"*.py 2>/dev/null || true
     rm -rf "$HOME/.config/hypr/scripts/ui_core/components" 2>/dev/null || true
-    rm -f "$HOME/.config/hypr/styles/dashboard.css" 2>/dev/null || true
+    rm -f "$HOME/.config/hypr/styles/dashboard.css" "$HOME/.config/hypr/styles/control_center.css" 2>/dev/null || true
 
     # Hyprland (Native hyprland.lua engine, remove legacy hyprland.conf)
     cp -rf "$DOTFILES_DIR/hypr/"* "$HOME/.config/hypr/"
@@ -155,6 +155,7 @@ sync_push() {
         echo -e "  ${GREEN}✔ Desktop entries (~/.local/share/applications/)${NC}"
     fi
     mkdir -p "$HOME/.local/bin"
+    rm -f "$HOME/.local/bin/music" "$HOME/.local/bin/apptime"
     cat > "$HOME/.local/bin/music" << 'MUSIC_EOF'
 #!/usr/bin/env bash
 # music — Terminal Music Visualizer & Synced Lyrics
@@ -162,7 +163,13 @@ exec python3 "$HOME/.config/hypr/scripts/terminal/music.py" "$@"
 MUSIC_EOF
     chmod +x "$HOME/.local/bin/music"
     ln -sf "$HOME/.config/hypr/scripts/terminal/open_music_player.sh" "$HOME/.local/bin/music-player"
-    echo -e "  ${GREEN}✔ Music launchers (~/.local/bin/music, music-player)${NC}"
+    cat > "$HOME/.local/bin/apptime" << 'APPTIME_EOF'
+#!/usr/bin/env bash
+# apptime — Hyprland Application Usage Tracker CLI
+exec python3 "$HOME/.config/hypr/scripts/services/app_tracker.py" "$@"
+APPTIME_EOF
+    chmod +x "$HOME/.local/bin/apptime"
+    echo -e "  ${GREEN}✔ CLI launchers (~/.local/bin/music, music-player, apptime)${NC}"
 
     # GTK-3.0 & GTK-4.0
     if [ -d "$DOTFILES_DIR/gtk-3.0" ]; then
@@ -213,7 +220,7 @@ MUSIC_EOF
     fi
 
     # Synchronize Cursors, Avatars & Wallpapers
-    echo -e "\n${YELLOW}🖱️  [2/4] Checking cursors, avatars & wallpapers...${NC}"
+    echo -e "\n${YELLOW}🖱️  [2/3] Checking cursors, avatars & wallpapers...${NC}"
     if [ -d "$ASSETS_DIR/cursors/sylveon-custom" ]; then
         cp -rf "$ASSETS_DIR/cursors/sylveon-custom" "$HOME/.icons/"
         cp -rf "$ASSETS_DIR/cursors/sylveon-custom" "$HOME/.local/share/icons/"
@@ -269,9 +276,9 @@ MUSIC_EOF
 
     # Reload Live Compositor & Services
     if [ "$no_reload" = "true" ]; then
-        echo -e "\n${YELLOW}⚡ [3/4] Skipping live reload (--no-reload).${NC}"
+        echo -e "\n${YELLOW}⚡ [3/3] Skipping live reload (--no-reload).${NC}"
     else
-        echo -e "\n${YELLOW}⚡ [3/4] Live reloading compositor & interface services...${NC}"
+        echo -e "\n${YELLOW}⚡ [3/3] Live reloading compositor & interface services...${NC}"
     fi
     if [ "$no_reload" != "true" ] && { [ "$XDG_CURRENT_DESKTOP" = "Hyprland" ] || pgrep -x "Hyprland" &>/dev/null; }; then
         hyprctl reload &>/dev/null || true

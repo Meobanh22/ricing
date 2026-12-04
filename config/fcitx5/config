@@ -2,7 +2,7 @@
 ActiveByDefault=False
 ShareInputState=All
 ShowInputMethodInformation=False
-compactInputMethodInformation=True
+CompactInputMethodInformation=True
 ShowFirstInputMethodInformation=False
 
 [Hotkey]
@@ -13,5 +13,5 @@ EnumerateSkipFirst=False
 
 [Hotkey/EnumerateForwardKeys]
 
-[Addons/notifications]
-Enabled=False
+[Behavior/DisabledAddons]
+0=notifications

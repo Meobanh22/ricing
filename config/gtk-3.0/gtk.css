@@ -68,6 +68,12 @@ button:hover {
     color: @cream_white;
 }
 
+button:focus {
+    outline: 1px solid @vivid_red;
+    outline-offset: -2px;
+    border-color: @vivid_red;
+}
+
 button:checked,
 button:active {
     background-color: @vivid_red;
@@ -152,6 +158,12 @@ windowcontrols button:hover {
     color: @cream_white;
 }
 
+button:focus {
+    outline: 1px solid @vivid_red;
+    outline-offset: -2px;
+    border-color: @vivid_red;
+}
+
 /* === SIDEBARS, LISTS & FILE MANAGERS === */
 .sidebar,
 .sidebar treeview,
@@ -226,6 +238,12 @@ placessidebar row:hover,
 stacksidebar row:hover {
     background-color: @light_wine_98;
     color: @cream_white;
+}
+
+list row:focus,
+listbox row:focus {
+    outline: 1px solid @vivid_red;
+    outline-offset: -2px;
 }
 
 list row:selected,
@@ -332,6 +350,12 @@ toolbar button:hover,
 .path-bar-box button:hover {
     background-color: @light_wine_98;
     color: @cream_white;
+}
+
+button:focus {
+    outline: 1px solid @vivid_red;
+    outline-offset: -2px;
+    border-color: @vivid_red;
 }
 
 toolbar button:checked,
@@ -454,6 +478,14 @@ scale slider {
     min-height: 14px;
 }
 
+switch:focus,
+checkbutton:focus,
+radiobutton:focus,
+scale:focus {
+    outline: 1px solid @vivid_red;
+    outline-offset: 2px;
+}
+
 /* === IMAGE VIEWERS (EOG) === */
 EogWindow,
 EogScrollView,
@@ -573,6 +605,11 @@ notebook > header tab:checked {
     background-color: @plum_slate_98;
     color: @cream_white;
     border-bottom: 2px solid @vivid_red;
+}
+
+notebook > header tab:focus {
+    outline: 1px solid @vivid_red;
+    outline-offset: -2px;
 }
 
 statusbar,

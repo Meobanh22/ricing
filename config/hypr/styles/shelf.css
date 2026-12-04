@@ -76,9 +76,15 @@ button.tab-btn {
     transition: all 150ms ease;
 }
 
-button.tab-btn:hover {
+button.tab-btn:hover,
+button.tab-btn:focus {
     color: @vivid_red;
     background-color: rgba(255, 255, 255, 0.90);
+}
+
+button.tab-btn:focus {
+    outline: 1px solid @vivid_red;
+    outline-offset: -2px;
 }
 
 button.tab-btn.active {
@@ -114,7 +120,8 @@ button.tab-btn.active:hover {
     transition: all 150ms ease;
 }
 
-.action-btn:hover {
+.action-btn:hover,
+.action-btn:focus {
     background-color: @pure_white;
     color: @vivid_red;
     border-color: @vivid_red;
@@ -137,7 +144,8 @@ button.tab-btn.active:hover {
     transition: all 150ms ease;
 }
 
-.btn-close:hover {
+.btn-close:hover,
+.btn-close:focus {
     background-color: @pure_white;
     color: @vivid_red;
     border-color: @vivid_red;
@@ -195,6 +203,7 @@ searchentry image {
 }
 
 /* === CLIPBOARD CHIP GRID === */
+stack,
 scrolledwindow,
 scrolledwindow viewport,
 viewport {
@@ -233,7 +242,8 @@ flowboxchild:selected {
     transition: all 150ms ease;
 }
 
-.chip-card:hover {
+.chip-card:hover,
+flowboxchild:focus .chip-card {
     background-color: @pure_white;
     border-color: @vivid_red;
 }
@@ -262,9 +272,11 @@ flowboxchild:selected {
     margin-top: 4px;
 }
 
-/* Compact delete button */
+/* Compact delete & zoom buttons */
 button.chip-btn-del,
-.chip-btn-del {
+.chip-btn-del,
+button.chip-btn-zoom,
+.chip-btn-zoom {
     background-image: none;
     background-color: rgba(133, 23, 51, 0.08);
     border-width: 0;
@@ -281,9 +293,31 @@ button.chip-btn-del,
     transition: all 150ms ease;
 }
 
+button.chip-btn-zoom,
+.chip-btn-zoom {
+    color: @vivid_red;
+}
+
+button.chip-btn-del label,
+button.chip-btn-zoom label,
+button.chip-btn-pin label {
+    color: inherit;
+}
+
 button.chip-btn-del:hover,
-.chip-btn-del:hover {
+.chip-btn-del:hover,
+button.chip-btn-del:focus,
+button.chip-btn-zoom:hover,
+.chip-btn-zoom:hover,
+button.chip-btn-zoom:focus {
     background-color: @vivid_red;
+    color: @pure_white;
+}
+
+button.chip-btn-del:hover label,
+button.chip-btn-del:focus label,
+button.chip-btn-zoom:hover label,
+button.chip-btn-zoom:focus label {
     color: @pure_white;
 }
 
@@ -307,7 +341,8 @@ button.chip-btn-pin,
 }
 
 button.chip-btn-pin:hover,
-.chip-btn-pin:hover {
+.chip-btn-pin:hover,
+button.chip-btn-pin:focus {
     background-color: @vivid_red;
     color: @pure_white;
 }
@@ -318,8 +353,16 @@ button.chip-btn-pin.pinned,
     color: @pure_white;
 }
 
-button.chip-btn-pin.pinned:hover {
+button.chip-btn-pin.pinned:hover,
+button.chip-btn-pin.pinned:focus {
     background-color: @light_red;
+    color: @pure_white;
+}
+
+button.chip-btn-pin:hover label,
+button.chip-btn-pin:focus label,
+button.chip-btn-pin.pinned label,
+button.chip-btn-pin.pinned:hover label {
     color: @pure_white;
 }
 
@@ -345,7 +388,8 @@ button.chip-btn-action,
 }
 
 button.chip-btn-action:hover,
-.chip-btn-action:hover {
+.chip-btn-action:hover,
+button.chip-btn-action:focus {
     background-color: @pure_white;
     border-color: @vivid_red;
     color: @vivid_red;

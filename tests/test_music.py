@@ -5,6 +5,7 @@ import base64
 import io
 import json
 import re
+import subprocess
 import tempfile
 import unittest
 import urllib.parse
@@ -367,6 +368,13 @@ lines:
             self.assertEqual(music.load_sync_offset(same), -0.5)
             app.handle_key("0")
             self.assertEqual(music.load_sync_offset(same), 0)
+
+    def test_playerctl_errors_do_not_crash_handle_key(self):
+        app = self.make_app()
+        for err in (FileNotFoundError("playerctl"), subprocess.TimeoutExpired(["playerctl", "next"], 1.5)):
+            with patch.object(music.subprocess, "run", side_effect=err):
+                for key in (" ", "n", "p"):
+                    app.handle_key(key)
 
     def test_small_mpris_corrections_do_not_step_the_highlight_backwards(self):
         app = self.make_app()
@@ -891,6 +899,18 @@ class VisibilityWatcherTests(unittest.TestCase):
                 watcher.is_visible = (watcher.window_workspace_id in watcher.active_workspaces)
                 self.assertTrue(watcher.is_visible)
                 watcher.close()
+
+    def test_watcher_closes_socket_on_eof(self):
+        with patch.dict(music.os.environ, {}, clear=True):
+            watcher = music.HyprlandVisibilityWatcher()
+        fake_sock = Mock()
+        fake_sock.recv.return_value = b""
+        watcher.event_sock = fake_sock
+        watcher.last_full_check = music.time.monotonic()
+        with patch.object(watcher, "refresh_full"):
+            watcher.handle_events()
+        fake_sock.close.assert_called_once()
+        self.assertIsNone(watcher.get_socket_fd())
 
 
 if __name__ == "__main__":

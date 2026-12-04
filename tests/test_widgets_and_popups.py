@@ -34,6 +34,8 @@ from panels.weather_service import (  # noqa: E402
     parse_forecast_day,
     parse_open_meteo_forecast,
 )
+from settings_pkg.constants import OPEN_H, OPEN_W  # noqa: E402
+from settings_pkg.render_mixin import SettingsRenderMixin  # noqa: E402
 from settings_pkg.shapes import (  # noqa: E402
     draw_ribbon_bow,
     ellipse_path,
@@ -151,6 +153,22 @@ class TestSettingsShapes(unittest.TestCase):
         ellipse_path(cr, 240.0, 160.0, 18.0, 12.0)
         cr.fill()
         draw_ribbon_bow(cr, 240.0, 160.0, ribbon_ang=0.25, scale=0.9)
+        self.assertTrue(any(surface.get_data()))
+
+    def test_render_mixin_closed_transition_and_open(self):
+        class DummySettingsRenderer(SettingsRenderMixin):
+            anim_state = "closed"
+            open_progress = 0.0
+
+        renderer = DummySettingsRenderer()
+        renderer._ensure_caches()
+        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, OPEN_W, OPEN_H)
+        cr = cairo.Context(surface)
+        renderer.draw_closed_state(cr, OPEN_W, OPEN_H)
+        for progress in (0.1, 0.35, 0.5, 0.75, 0.95):
+            renderer.open_progress = progress
+            renderer.draw_transition_state(cr, OPEN_W, OPEN_H)
+        renderer.draw_open_state(cr, OPEN_W, OPEN_H)
         self.assertTrue(any(surface.get_data()))
 
 

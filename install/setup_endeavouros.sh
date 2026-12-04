@@ -50,7 +50,7 @@ fi
 echo -e "${GREEN}✔ AUR Helper: $AUR_HELPER${NC}\n"
 
 # === PACKAGE INSTALLATION ===
-echo -e "${YELLOW}📦 [1/5] Installing package dependencies (Pacman & AUR)...${NC}"
+echo -e "${YELLOW}📦 [1/4] Installing package dependencies (Pacman & AUR)...${NC}"
 
 PACMAN_PACKAGES=(
     # Hyprland & Wayland core
@@ -66,6 +66,8 @@ PACMAN_PACKAGES=(
 
     # Terminal & Tools
     kitty
+    zsh
+    starship
     btop
     fastfetch
     cliphist
@@ -75,8 +77,11 @@ PACMAN_PACKAGES=(
     file-roller
     grim
     slurp
+    wf-recorder
+    mpv
     jq
     libnotify
+    librsvg
 
     # Hardware, Audio & Bluetooth
     pipewire
@@ -84,6 +89,7 @@ PACMAN_PACKAGES=(
     pipewire-audio
     pipewire-alsa
     pipewire-pulse
+    pamixer
     pavucontrol
     network-manager-applet
     power-profiles-daemon
@@ -110,11 +116,11 @@ PACMAN_PACKAGES=(
     gobject-introspection
     libcanberra
     fcitx5
-    fcitx5-bamboo
     fcitx5-configtool
     fcitx5-gtk
     fcitx5-qt
     fcitx5-unikey
+    adwaita-icon-theme
     papirus-icon-theme
 
     # Fonts
@@ -124,10 +130,11 @@ PACMAN_PACKAGES=(
 )
 
 AUR_PACKAGES=(
-    # AUR Wayland Tools
+    # AUR Wayland & IME Tools
     swww
     rofi-wayland
     wlogout
+    fcitx5-bamboo
 )
 
 echo -e "  ${CYAN}➔ Updating package databases and installing Pacman packages...${NC}"
@@ -167,16 +174,20 @@ echo -e "${YELLOW}🎨 [4/4] Activating system services & autologin...${NC}"
 systemctl --user enable --now pipewire pipewire-pulse wireplumber 2>/dev/null || true
 sudo systemctl enable --now bluetooth.service 2>/dev/null || true
 
-# TTY1 autologin & Hyprland autostart with Hyprlock screen
+# TTY1 autologin & Hyprland autostart with Hyprlock screen (opt-in)
 TARGET_USER="${SUDO_USER:-$USER}"
-sudo mkdir -p /etc/systemd/system/getty@tty1.service.d/
-cat << AUTOLOGIN_EOF | sudo tee /etc/systemd/system/getty@tty1.service.d/autologin.conf > /dev/null
+read -r -p "Enable TTY1 autologin for seamless Hyprlock startup? (y/N): " enable_autologin
+if [[ "$enable_autologin" =~ ^[Yy]$ ]]; then
+    sudo mkdir -p /etc/systemd/system/getty@tty1.service.d/
+    cat << AUTOLOGIN_EOF | sudo tee /etc/systemd/system/getty@tty1.service.d/autologin.conf > /dev/null
 [Service]
 ExecStart=
 ExecStart=-/usr/bin/agetty -o '-p -f -- \\u' --noclear --autologin $TARGET_USER %I \$TERM
 Type=idle
 AUTOLOGIN_EOF
-sudo systemctl daemon-reload 2>/dev/null || true
+    sudo systemctl daemon-reload 2>/dev/null || true
+    echo -e "  ${GREEN}✔ TTY1 autologin enabled for '$TARGET_USER'${NC}"
+fi
 
 # Autostart Hyprland from login shell (zsh & bash)
 for prof in "$HOME/.zprofile" "$HOME/.bash_profile"; do
@@ -196,6 +207,7 @@ done
 
 # Set desktop preferences
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+gsettings set org.gnome.desktop.interface icon-theme 'serena-wine' 2>/dev/null || true
 gsettings set org.gnome.desktop.interface cursor-theme 'sylveon-custom' 2>/dev/null || true
 gsettings set org.gnome.desktop.interface cursor-size 24 2>/dev/null || true
 gsettings set org.gnome.desktop.interface font-name 'JetBrains Mono 11' 2>/dev/null || true

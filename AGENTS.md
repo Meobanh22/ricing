@@ -12,6 +12,7 @@ Applies to Hyprland, Waybar, Control Center, Shelf, Clipboard, Dashboard, Rofi, 
 | `deep_wine` / `deep_wine_95` / `_50` | `#2A1A1E` | Cards, tiles, subtle hover rows (`_50`) |
 | `soft_wine` / `soft_wine_95` | `#301F20` | Small surfaces, inset grooves, input wells |
 | `light_wine` / `light_wine_98` | `#3A222A` | Hovered card surfaces, divider highlights |
+| `plum_slate` / `plum_slate_98` / `_95` | `#241C20` | GTK viewports, Firefox webview surface |
 | `dark_ruby` / `dark_ruby_hover` | `#4D0A1C` / `#610E24` | 3D cel-shaded shadows, tactile borders |
 | `wine_red` / `wine_red_hover` | `#851733` / `#9C2241` | Tactile pills, ruby labels, Waybar capsules |
 | `vivid_red` / `vivid_red_65` / `_48` / `_20` | `#DC1A36` | Active borders, accents, scrollbars, alerts |

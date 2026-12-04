@@ -70,6 +70,10 @@
     border-color: @vivid_red;
 }
 
+.widget-dnd > switch:focus {
+    border-color: @vivid_red;
+}
+
 .widget-dnd > switch slider {
     background: @pure_white;
     border-radius: 10px;
@@ -219,7 +223,8 @@ scale slider:hover {
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+.widget-buttons-grid > flowbox > flowboxchild > button:hover,
+.widget-buttons-grid > flowbox > flowboxchild > button:focus {
     background: @light_wine_98;
     border-color: @vivid_red_65;
     color: @light_red;
@@ -259,7 +264,8 @@ scale slider:hover {
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.widget-title > button:hover {
+.widget-title > button:hover,
+.widget-title > button:focus {
     background: @light_wine_98;
     color: @cream_white;
     border-color: @vivid_red_65;
@@ -276,6 +282,10 @@ scale slider:hover {
 .notification-row:focus,
 .notification-row:hover {
     background: transparent;
+}
+
+.notification-row:focus .notification {
+    border-color: @vivid_red;
 }
 
 .notification {
@@ -344,7 +354,8 @@ scale slider:hover {
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.close-button:hover {
+.close-button:hover,
+.close-button:focus {
     background: @light_wine_98;
     color: @cream_white;
     border-color: @vivid_red_65;
@@ -363,7 +374,8 @@ scale slider:hover {
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.notification-action:hover {
+.notification-action:hover,
+.notification-action:focus {
     background: @light_wine_98;
     border-color: @vivid_red_65;
     color: @cream_white;

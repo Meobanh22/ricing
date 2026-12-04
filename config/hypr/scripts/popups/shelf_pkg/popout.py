@@ -152,7 +152,7 @@ class ShelfPopoutMixin:
 
         if not is_shelf and item:
             if item["is_image"]:
-                lbl_type.set_markup(f"<span font='10.5' color='{VIVID_RED}'>󰋩</span>  <span font='10' color='{CREAM_WHITE}'><b>Image Preview</b></span>")
+                lbl_type.set_markup(f"<span font='10.5' color='{VIVID_RED}'>󰋩</span>  <span font='10' color='{WINE_RED}'><b>Image Preview</b></span>")
                 top_row.pack_start(lbl_type, False, False, 0)
                 vbox.pack_start(top_row, False, False, 0)
 

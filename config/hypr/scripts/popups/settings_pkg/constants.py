@@ -95,7 +95,13 @@ except ImportError:
 COLOR_BORDER_SHADOW = hex_to_rgba(DARK_RUBY, 0.98)
 COLOR_PINK_TOP = hex_to_rgba(SUNSET_PINK, 1.0)
 COLOR_PINK_BOT = hex_to_rgba(SUNSET_PASTEL, 1.0)
-COLOR_PINK_INSIDE = hex_to_rgba(SOFT_PINK, 1.0)
+_cream_rgba = hex_to_rgba(CREAM_WHITE, 1.0)
+COLOR_PINK_INSIDE = (
+    COLOR_PINK_TOP[0] * 0.70 + _cream_rgba[0] * 0.30,
+    COLOR_PINK_TOP[1] * 0.70 + _cream_rgba[1] * 0.30,
+    COLOR_PINK_TOP[2] * 0.70 + _cream_rgba[2] * 0.30,
+    1.0,
+)
 COLOR_PINK_ROSE = hex_to_rgba(C_SUNSET_ROSE, 1.0)
 COLOR_PINK_3D_DARK = hex_to_rgba(DARK_RUBY, 1.0)
 COLOR_PINK_3D_BOT = hex_to_rgba(DARK_WINE, 1.0)

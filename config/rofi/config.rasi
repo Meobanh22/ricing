@@ -25,7 +25,7 @@ mainbox {
 inputbar {
     children: [prompt, entry];
     background-color: rgba(255, 255, 255, 0.85);
-    border: 1.5px 1.5px 3.5px 1.5px;
+    border: 2px 2px 4px 2px;
     border-color: @dark-ruby;
     border-radius: 11px;
     padding: 6px 12px;
@@ -37,7 +37,7 @@ prompt {
     text-color: @pure-white;
     border-radius: @radius-button;
     margin: 0px 8px 0px 0px;
-    font-weight: bold;
+    font: "JetBrains Mono Nerd Font Bold 13";
 }
 
 entry {
@@ -45,7 +45,7 @@ entry {
     text-color: @wine-red;
     placeholder: "Search applications...";
     placeholder-color: @muted-pink;
-    font-weight: 600;
+    font: "JetBrains Mono Nerd Font SemiBold 13";
 }
 
 listview {
@@ -89,26 +89,26 @@ element-text {
     vertical-align: 0.5;
     background-color: inherit;
     text-color: inherit;
-    font-weight: 700;
+    font: "JetBrains Mono Nerd Font Bold 13";
 }
 
 element selected.normal, element selected {
     background-color: @pure-white;
-    border: 1.5px 1.5px 3.5px 1.5px;
+    border: 2px 2px 4px 2px;
     border-color: @dark-ruby;
     text-color: @vivid-red;
 }
 
 element selected.urgent {
     background-color: @pure-white;
-    border: 1.5px 1.5px 3.5px 1.5px;
+    border: 2px 2px 4px 2px;
     border-color: @vivid-red;
     text-color: @vivid-red;
 }
 
 element selected.active {
     background-color: @pure-white;
-    border: 1.5px 1.5px 3.5px 1.5px;
+    border: 2px 2px 4px 2px;
     border-color: @dark-ruby;
     text-color: @vivid-red;
 }

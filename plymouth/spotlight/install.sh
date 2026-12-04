@@ -7,6 +7,8 @@ THEME_NAME="spotlight"
 THEME_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 THEME_DEST="/usr/share/plymouth/themes/$THEME_NAME"
 TARGET_USER="${SUDO_USER:-$USER}"
+TARGET_HOME="$(getent passwd "$TARGET_USER" 2>/dev/null | cut -d: -f6)"
+TARGET_HOME="${TARGET_HOME:-$HOME}"
 
 echo "=== INSTALLING PLYMOUTH SPOTLIGHT THEME ==="
 
@@ -46,8 +48,16 @@ fi
 
 # 5. Allow passwordless sudo for plymouth quit during handover
 echo "🔑 [5/7] Configuring sudoers permission for seamless Hyprlock quit..."
-echo "$TARGET_USER ALL=(ALL) NOPASSWD: /usr/bin/plymouth" | sudo tee /etc/sudoers.d/99-plymouth >/dev/null
-sudo chmod 0440 /etc/sudoers.d/99-plymouth
+TMP_SUDOERS="$(mktemp)"
+echo "$TARGET_USER ALL=(ALL) NOPASSWD: /usr/bin/plymouth quit --retain-splash" > "$TMP_SUDOERS"
+if sudo visudo -cf "$TMP_SUDOERS" >/dev/null; then
+    sudo install -m 0440 "$TMP_SUDOERS" /etc/sudoers.d/99-plymouth
+else
+    rm -f "$TMP_SUDOERS"
+    echo "❌ Failed to validate sudoers rule."
+    exit 1
+fi
+rm -f "$TMP_SUDOERS"
 
 # 6. Configure systemd: seamless boot handover & completely silent fast shutdown
 echo "🛡️  [6/7] Configuring systemd handover & silent shutdown..."
@@ -108,11 +118,12 @@ StandardOutput=null
 StandardError=null
 EOF
 
-# Ensure ~/.zprofile and ~/.bash_profile do not run clear (prevents 80x25 corner terminal glitch)
-sed -i '/^[[:blank:]]*clear[[:blank:]]*$/d' "$HOME/.zprofile" 2>/dev/null || true
-sed -i '/^[[:blank:]]*clear[[:blank:]]*$/d' "$HOME/.bash_profile" 2>/dev/null || true
+# Ensure target user's .zprofile and .bash_profile do not run clear (prevents 80x25 corner terminal glitch)
+sed -i '/^[[:blank:]]*clear[[:blank:]]*$/d' "$TARGET_HOME/.zprofile" 2>/dev/null || true
+sed -i '/^[[:blank:]]*clear[[:blank:]]*$/d' "$TARGET_HOME/.bash_profile" 2>/dev/null || true
 
-touch "$HOME/.hushlogin"
+touch "$TARGET_HOME/.hushlogin"
+chown "$TARGET_USER:$TARGET_USER" "$TARGET_HOME/.hushlogin" 2>/dev/null || true
 sudo systemctl daemon-reload
 
 # 7. Update GRUB: Clean background, eliminate echo lines & silence kernel text
@@ -138,17 +149,62 @@ if [ -f /usr/share/endeavouros/splash.png ]; then
 fi
 
 if [ -f /etc/default/grub ]; then
+    if [ ! -f /etc/default/grub.serena.bak ]; then
+        sudo cp -f /etc/default/grub /etc/default/grub.serena.bak
+    fi
+
     # Disable EndeavourOS splash image in GRUB so it doesn't leave stray buffers
     sudo sed -i "s|^GRUB_BACKGROUND=.*|#GRUB_BACKGROUND=''|" /etc/default/grub
 
-    TARGET_CMDLINE="nowatchdog nvme_load=YES loglevel=3 quiet splash rd.udev.log_priority=3 vt.global_cursor_default=0 systemd.show_status=0 rd.systemd.show_status=0 fbcon=nodefer"
-    sudo sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT='${TARGET_CMDLINE}'|" /etc/default/grub
+    # Merge silent/Plymouth kernel flags into existing GRUB_CMDLINE_LINUX_DEFAULT without clobbering user flags
+    sudo python3 - << 'PYEOF'
+import re
+import shlex
+from pathlib import Path
+
+grub_path = Path("/etc/default/grub")
+text = grub_path.read_text(encoding="utf-8")
+required_flags = [
+    "nowatchdog",
+    "nvme_load=YES",
+    "loglevel=3",
+    "quiet",
+    "splash",
+    "rd.udev.log_priority=3",
+    "vt.global_cursor_default=0",
+    "systemd.show_status=0",
+    "rd.systemd.show_status=0",
+    "fbcon=nodefer",
+]
+
+match = re.search(r'^GRUB_CMDLINE_LINUX_DEFAULT=(.*)$', text, flags=re.MULTILINE)
+if match:
+    raw_val = match.group(1).strip()
+    try:
+        parsed = shlex.split(raw_val)
+        existing = shlex.split(parsed[0]) if len(parsed) == 1 else parsed
+    except ValueError:
+        existing = raw_val.strip("'\"").split()
+    for flag in required_flags:
+        if flag not in existing:
+            existing.append(flag)
+    merged = " ".join(existing)
+    new_line = f"GRUB_CMDLINE_LINUX_DEFAULT='{merged}'"
+    text = text[:match.start()] + new_line + text[match.end():]
+else:
+    merged = " ".join(required_flags)
+    if not text.endswith("\n"):
+        text += "\n"
+    text += f"GRUB_CMDLINE_LINUX_DEFAULT='{merged}'\n"
+
+grub_path.write_text(text, encoding="utf-8")
+PYEOF
 
     echo "🔄 Updating GRUB configuration..."
     sudo grub-mkconfig -o /boot/grub/grub.cfg
 fi
 
-echo -e "\n✨ HOÀN TẤT! Đã cài đặt hoàn chỉnh Spotlight Theme."
-echo "1. Đèn chính giữa giờ sẽ bật sáng rực rỡ và các đèn phụ cách đều nhau không bị lỗi hình."
-echo "2. Chuyển cảnh sang Hyprlock mượt mà 100% không còn màn hình tím/chữ EndeavourOS."
-echo "3. Khi tắt máy, toàn bộ ánh đèn sẽ mờ dần về đen cùng lúc trong ~0.6s và tắt tự nhiên trong 1-2s, KHÔNG HIỆN MÀN TERMINAL!"
+echo -e "\n✨ Spotlight Plymouth theme installation complete."
+echo "1. Progressive spotlight stage build-up and spacing configured."
+echo "2. Handover to Hyprlock configured without fallback splash artifacts."
+echo "3. Unified ~0.6s stage fade-out configured for shutdown and reboot."

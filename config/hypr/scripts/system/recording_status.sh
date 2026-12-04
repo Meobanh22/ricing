@@ -15,9 +15,13 @@ if ! pgrep -x "wf-recorder" >/dev/null 2>&1; then
 fi
 if [ -f "$TIME_FILE" ]; then
     START_TIME=$(cat "$TIME_FILE" 2>/dev/null)
-    NOW=$(date +%s)
-    ELAPSED=$((NOW - START_TIME))
-    if [ "$ELAPSED" -lt 0 ]; then ELAPSED=0; fi
+    if [[ "$START_TIME" =~ ^[0-9]+$ ]]; then
+        NOW=$(date +%s)
+        ELAPSED=$((NOW - START_TIME))
+        if [ "$ELAPSED" -lt 0 ]; then ELAPSED=0; fi
+    else
+        ELAPSED=0
+    fi
 else
     ELAPSED=0
 fi

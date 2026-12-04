@@ -19,7 +19,7 @@ from settings_pkg.constants import (  # noqa: E402
     PID_FILE,
     GtkLayerShell,
 )
-from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Gdk, GLib, GLibUnix, Gtk  # noqa: E402
 from settings_pkg.interaction_mixin import SettingsInteractionMixin  # noqa: E402
 from settings_pkg.render_mixin import SettingsRenderMixin  # noqa: E402
 from settings_pkg.services_mixin import SettingsServicesMixin  # noqa: E402
@@ -130,14 +130,16 @@ class SettingsWindow(
         self.media_artist = ""
         self.media_status = "Stopped"
         self.notifications = []
+        self._polling = False
+        self._poll_id = None
 
         self.load_assets()
         with open(PID_FILE, "w") as f:
             f.write(str(os.getpid()))
 
-        signal.signal(signal.SIGUSR1, self.handle_sigusr1)
-        self.refresh_all_services()
-        GLib.timeout_add(1500, self.periodic_poll)
+        for sig in (signal.SIGUSR1, signal.SIGTERM, signal.SIGINT):
+            GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, sig, self._sigusr1_action)
+        self._poll_id = GLib.timeout_add(5000, self.periodic_poll)
 
     def on_realize(self, widget):
         self.update_input_shape()
@@ -188,6 +190,7 @@ class SettingsWindow(
     def start_open_animation(self):
         if self.anim_state in ("opening", "open"):
             return
+        self.refresh_all_services_async()
         mon_w, _ = self.get_monitor_geometry()
         cx = OPEN_W / 2.0
         panel_w = cx - 33.0
@@ -259,11 +262,17 @@ class SettingsWindow(
     def handle_sigusr1(self, signum, frame):
         GLib.idle_add(self._sigusr1_action)
 
-    def _sigusr1_action(self):
+    def _sigusr1_action(self, *args):
         self.close_and_quit()
         return False
 
     def close_and_quit(self):
+        if getattr(self, "_poll_id", None):
+            try:
+                GLib.source_remove(self._poll_id)
+            except Exception:
+                pass
+            self._poll_id = None
         if getattr(self, "_tick_id", None):
             try:
                 self.remove_tick_callback(self._tick_id)

@@ -31,29 +31,18 @@
 	<name>Set as Desktop Wallpaper</name>
 	<submenu></submenu>
 	<unique-id>set-wallpaper</unique-id>
-	<command>swww img %f --transition-type wipe --transition-fps 60 --transition-duration 1.0</command>
+	<command>python3 &quot;$HOME/.config/hypr/scripts/system/wallpaper_switcher.py&quot; %f</command>
 	<description>Set selected image as current desktop wallpaper</description>
 	<range></range>
 	<patterns>*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.gif</patterns>
 	<image-files/>
 </action>
 <action>
-	<icon>audacious</icon>
-	<name>Add to audacious playlist</name>
-	<submenu></submenu>
-	<unique-id>1681893052016505-1</unique-id>
-	<command>audacious -e %U</command>
-	<description></description>
-	<range>*</range>
-	<patterns>*</patterns>
-	<audio-files/>
-</action>
-<action>
 	<icon>checkbox</icon>
 	<name>Check sha256sum</name>
 	<submenu></submenu>
 	<unique-id>1577688162350307-1</unique-id>
-	<command>yad --info --title=&quot;Check sha256 for %n&quot; --text=&quot;$(sha256sum %f)&quot;</command>
+	<command>sh -c &apos;yad --info --title=&quot;Check sha256 for $1&quot; --text=&quot;$(sha256sum -- &quot;$2&quot;)&quot;&apos; _ %n %f</command>
 	<description>Check sha256sum</description>
 	<range></range>
 	<patterns>*.iso;*.ISO;*.tar.gz;*.TAR.GZ;*.zip;*.ZIP</patterns>

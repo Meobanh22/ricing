@@ -7,6 +7,7 @@ import glob
 import subprocess
 import time
 import shutil
+from pathlib import Path
 
 SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 # Wallpaper directory resolution: prioritize ~/Pictures/wallpapers, fallback to repo assets/wallpapers
@@ -83,8 +84,8 @@ def set_wallpaper(filepath):
         ], stderr=subprocess.DEVNULL)
 
     # 2. Update GNOME settings for consistency
-    if subprocess.run(["which", "gsettings"], stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode == 0:
-        uri = f"file://{os.path.abspath(filepath)}"
+    if shutil.which("gsettings"):
+        uri = Path(filepath).resolve().as_uri()
         subprocess.run(["gsettings", "set", "org.gnome.desktop.background", "picture-uri", uri], stderr=subprocess.DEVNULL)
         subprocess.run(["gsettings", "set", "org.gnome.desktop.background", "picture-uri-dark", uri], stderr=subprocess.DEVNULL)
 
@@ -98,6 +99,13 @@ def set_wallpaper(filepath):
 
 def main():
     action = sys.argv[1] if len(sys.argv) > 1 else "next"
+    if action == "set" and len(sys.argv) > 2:
+        set_wallpaper(sys.argv[2])
+        return
+    if os.path.isfile(action):
+        set_wallpaper(action)
+        return
+
     files = get_wallpaper_list()
     if not files:
         print(f"No wallpapers found in {WALLPAPER_DIR}")
@@ -118,7 +126,7 @@ def main():
         import random
         set_wallpaper(random.choice(files))
     else:
-        print(f"Unknown action: {action}. Use next, prev, current, random.")
+        print(f"Unknown action: {action}. Use next, prev, current, random, or pass an image path.")
 
 if __name__ == "__main__":
     main()

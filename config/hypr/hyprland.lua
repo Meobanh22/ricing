@@ -221,23 +221,9 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name = "settings-rule",
-    match = { class = "^(settings)$" },
-    float = true,
-    animation = "slide top",
-})
-
-hl.window_rule({
     name = "dialogs-rule",
     match = { title = "^(Open File|Save File|Confirm).*" },
     float = true,
-})
-
-hl.window_rule({
-    name = "control-center-rule",
-    match = { class = "^(control-center)$" },
-    float = true,
-    animation = "slide top",
 })
 
 -- === LAYER RULES ===
@@ -291,19 +277,6 @@ hl.layer_rule({
     ignore_alpha = 0.5,
 })
 
-hl.layer_rule({
-    name = "music-vis-anim",
-    match = { namespace = "^(music-visualizer)$" },
-    animation = "slide top",
-})
-
-hl.layer_rule({
-    name = "music-vis-blur",
-    match = { namespace = "^(music-visualizer)$" },
-    blur = true,
-    ignore_alpha = 0.5,
-})
-
 -- === KEYBINDINGS ===
 local mainMod = "SUPER"
 
@@ -329,7 +302,7 @@ hl.bind(mainMod .. " + D",              hl.dsp.exec_cmd("~/.config/hypr/scripts/
 hl.bind("CTRL + SHIFT + ESCAPE",        hl.dsp.exec_cmd("kitty --class task-manager -T 'Task Manager' btop"))
 
 -- System Actions
-hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("~/.config/hypr/scripts/system/LockScreen.sh"))
 hl.bind("Print",                   hl.dsp.exec_cmd("~/.config/hypr/scripts/system/screenshot.sh area"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/system/screenshot.sh area"))
 hl.bind(mainMod .. " + R",         hl.dsp.exec_cmd("~/.config/hypr/scripts/system/record_screen.sh full media"))

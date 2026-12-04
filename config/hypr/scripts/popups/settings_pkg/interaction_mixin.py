@@ -67,6 +67,20 @@ class SettingsInteractionMixin:
         if math.hypot(x - hcx, y - hcy) <= 28.0:
             self.start_close_animation()
 
+    def _set_cached_cursor(self, win, cursor_name):
+        if getattr(self, "_last_cursor_name", None) == cursor_name:
+            return
+        self._last_cursor_name = cursor_name
+        if cursor_name is None:
+            win.set_cursor(None)
+            return
+        attr = f"_cursor_{cursor_name}"
+        cursor = getattr(self, attr, None)
+        if cursor is None:
+            cursor = Gdk.Cursor.new_from_name(Gdk.Display.get_default(), cursor_name)
+            setattr(self, attr, cursor)
+        win.set_cursor(cursor)
+
     def on_motion_notify(self, widget, event):
         x, y = event.x, event.y
         if self.drag_manager.handle_motion(event):
@@ -80,18 +94,18 @@ class SettingsInteractionMixin:
             bot_y, lx, rx = top_y + panel_h, cx - panel_w, cx
 
             if self.anim_state == "closed":
-                cursor = Gdk.Cursor.new_from_name(Gdk.Display.get_default(), "grab") if (rx <= x <= rx + panel_w and top_y <= y <= bot_y + extrusion_h) else None
-                win.set_cursor(cursor)
+                target = "grab" if (rx <= x <= rx + panel_w and top_y <= y <= bot_y + extrusion_h) else None
+                self._set_cached_cursor(win, target)
             elif self.anim_state == "open":
                 pad_outer, pad_inner, pad_top, pad_bot = 27.0, 27.0, 36.0, 62.0
                 rsw, rsh = panel_w - pad_outer - pad_inner, panel_h - pad_top - pad_bot
                 hcx, hcy = rx + pad_inner + rsw / 2.0, top_y + pad_top + rsh + pad_bot * 0.50
                 if math.hypot(x - hcx, y - hcy) <= 28.0:
-                    win.set_cursor(Gdk.Cursor.new_from_name(Gdk.Display.get_default(), "pointer"))
+                    self._set_cached_cursor(win, "pointer")
                 elif lx <= x <= rx + panel_w and top_y <= y <= bot_y + extrusion_h:
-                    win.set_cursor(Gdk.Cursor.new_from_name(Gdk.Display.get_default(), "grab"))
+                    self._set_cached_cursor(win, "grab")
                 else:
-                    win.set_cursor(None)
+                    self._set_cached_cursor(win, None)
         return True
 
     def on_scroll(self, widget, event):

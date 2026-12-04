@@ -96,19 +96,19 @@ class ShelfStorageMixin:
         def _on_done(future):
             try:
                 out_bytes, scaled = future.result()
-                if out_bytes and clip_id:
-                    self._clip_raw_cache[clip_id] = out_bytes
-                    if len(self._clip_raw_cache) > 40:
-                        for k in list(self._clip_raw_cache.keys())[:15]:
-                            del self._clip_raw_cache[k]
-                if scaled and clip_id:
-                    self._clip_thumb_cache[cache_key] = scaled
-                    if len(self._clip_thumb_cache) > 80:
-                        for k in list(self._clip_thumb_cache.keys())[:30]:
-                            del self._clip_thumb_cache[k]
 
                 def _apply_ui():
                     try:
+                        if out_bytes and clip_id:
+                            self._clip_raw_cache[clip_id] = out_bytes
+                            if len(self._clip_raw_cache) > 40:
+                                for k in list(self._clip_raw_cache.keys())[:15]:
+                                    del self._clip_raw_cache[k]
+                        if scaled and clip_id:
+                            self._clip_thumb_cache[cache_key] = scaled
+                            if len(self._clip_thumb_cache) > 80:
+                                for k in list(self._clip_thumb_cache.keys())[:30]:
+                                    del self._clip_thumb_cache[k]
                         if not img_widget.in_destruction() and getattr(img_widget, '_target_clip_id', None) == clip_id:
                             if scaled:
                                 img_widget.set_from_pixbuf(scaled)

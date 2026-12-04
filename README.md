@@ -53,7 +53,7 @@ Anime minimalist dotfiles configuration system inspired by Serena, running on **
 | `Super + Escape` | Open Power Menu (Wlogout) |
 | `Ctrl + Shift + Esc` | Open System Monitor (btop) |
 | `Print` / `Super + Shift + S` | Capture Screenshot (Grim + Slurp) |
-| `Super + Shift + R` / `Super + Alt + R` | Record Screen (Area / Full) |
+| `Super + R` / `Super + Shift + R` | Record Screen (Full / Area) |
 
 ---
 
@@ -73,7 +73,7 @@ custom/ (Repository Root)
 │   ├── fastfetch/          # System info & ASCII art
 │   ├── firefox/            # Firefox userChrome, userContent & user.js
 │   ├── starship/           # Starship prompt configuration
-│   ├── applications/       # Desktop entriesa
+│   ├── applications/       # Desktop entries
 │   ├── gtk-3.0/ & gtk-4.0/ # GTK themes importing palette.css
 │   ├── fcitx5/             # Input method configuration
 │   └── Thunar/             # Custom file manager actions

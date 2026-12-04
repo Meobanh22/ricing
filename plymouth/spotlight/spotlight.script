@@ -27,6 +27,7 @@ stage_sprite.SetPosition(0, 0, 10);
 
 shutdown_opacity = 1.0;
 progress = 0.0;
+boot_done = 0;
 
 # If shutdown or reboot, start on the fully illuminated stage!
 if (mode == "shutdown" || mode == "reboot") {
@@ -36,7 +37,7 @@ if (mode == "shutdown" || mode == "reboot") {
 }
 
 # 4. Refresh Callback
-# Boot: 0.60 (~6s build-up to center hero spotlight, then holds on stage)
+# Boot: 0.30 (~3s build-up to center hero spotlight, then holds on stage)
 # Shutdown: all lights fade out together to black in ~0.6s
 fun refresh_callback () {
     if (mode == "shutdown" || mode == "reboot") {
@@ -47,16 +48,17 @@ fun refresh_callback () {
             }
             stage_sprite.SetOpacity(shutdown_opacity);
         }
-    } else {
+    } else if (!boot_done) {
         # Boot: play forward smoothly from 0 to 44
         idx = Math.Int(progress);
         if (idx < NUM_FRAMES) {
             stage_sprite.SetImage(frames[idx]);
+            progress = progress + 0.30;
         } else {
             # Hold indefinitely on the fully illuminated grand stage! Never loop.
             stage_sprite.SetImage(frames[NUM_FRAMES - 1]);
+            boot_done = 1;
         }
-        progress = progress + 0.30;
     }
 }
 

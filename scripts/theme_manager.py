@@ -225,7 +225,10 @@ def apply_theme_to_all_components(theme_name: str, colors: dict):
     pokepuff_script = os.path.join(scripts_dir, "generate_pokepuffs.py")
     if os.path.exists(pokepuff_script):
         subprocess.run([sys.executable, pokepuff_script], check=False)
-    print("  ✔ [3/5] Regenerated Waybar Poké Puff icons")
+    icon_theme_script = os.path.join(scripts_dir, "generate_icon_theme.py")
+    if os.path.exists(icon_theme_script):
+        subprocess.run([sys.executable, icon_theme_script], check=False)
+    print("  ✔ [3/5] Regenerated Waybar Poké Puff & icon theme assets")
 
     # 3. Sync compiled artifacts to ~/.config and VS Code
     if hypr_base != user_config:
@@ -243,12 +246,19 @@ def apply_theme_to_all_components(theme_name: str, colors: dict):
         subprocess.run("fcitx5-remote -r 2>/dev/null || true", shell=True)
         subprocess.run("swaync-client -R -rs 2>/dev/null || true", shell=True)
         for proc in ["control_center.py", "settings.py", "shelf.py", "desktop_widgets.py"]:
-            subprocess.run(f"pkill -f {proc} 2>/dev/null || true", shell=True)
+            subprocess.run(["pkill", "-f", proc], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for pf in ["/tmp/control_center.pid", "/tmp/settings.pid", "/tmp/shelf.pid"]:
             try:
                 os.remove(pf)
             except OSError:
                 pass
+        widgets_script = os.path.join(user_config, "hypr", "scripts", "widgets", "desktop_widgets.py")
+        if os.path.exists(widgets_script):
+            subprocess.run(
+                ["hyprctl", "dispatch", "exec", f"python3 {widgets_script}"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
         msg = f"Applied palette: {theme_name}\nAccent: {colors['vivid_red']} | Background: {colors['dark_wine']}"
         subprocess.run(
             ["notify-send", "-i", "preferences-desktop-theme", "✿ System Theme Synchronized ✿", msg],
@@ -289,11 +299,12 @@ def run_interactive_menu():
         print(f"  \033[1;36m{idx}.\033[0m \033[1m{item['name']}\033[0m — {item['desc']}")
         print(f"     Background: {badge_bg}  | Accent: {badge_ac}  | Ribbon: {badge_rb}\n")
 
-    print("  \033[1;36m8.\033[0m \033[1m🎨 Custom Hex Color Input\033[0m")
+    custom_opt = str(len(preset_keys) + 1)
+    print(f"  \033[1;36m{custom_opt}.\033[0m \033[1m🎨 Custom Hex Color Input\033[0m")
     print("  \033[1;30m0. Exit\033[0m\n")
 
     try:
-        choice = input("\033[1;33m👉 Enter choice (1-8, 0 to exit): \033[0m").strip()
+        choice = input(f"\033[1;33m👉 Enter choice (1-{custom_opt}, 0 to exit): \033[0m").strip()
     except (KeyboardInterrupt, EOFError):
         print("\nCancelled.")
         return
@@ -305,7 +316,7 @@ def run_interactive_menu():
     if choice.isdigit() and 1 <= int(choice) <= len(preset_keys):
         item = PRESETS[preset_keys[int(choice) - 1]]
         apply_theme_to_all_components(item["name"], dict(item["colors"]))
-    elif choice == "8":
+    elif choice == custom_opt:
         print("\n\033[1;34m--- ENTER CUSTOM HEX COLORS (e.g. #DC1A36 or DC1A36) ---\033[0m")
         try:
             bg_in = input("1. Window Background Hex (Default: #201011): ").strip() or "#201011"
