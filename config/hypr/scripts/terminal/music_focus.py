@@ -311,45 +311,45 @@ def run_overlay(fd, parent_pid):
                 context.set_operator(cairo.OPERATOR_SOURCE)
                 context.set_source_rgba(0, 0, 0, 0)
                 context.paint()
-                return True
-            now = time.monotonic()
-            if self.opened_at is None:
-                self.opened_at = now
-            alpha = smoothstep((now - self.opened_at) / FADE_IN_SECONDS)
-            if self.closing_at is not None:
-                alpha *= 1.0 - smoothstep((now - self.closing_at) / FADE_OUT_SECONDS)
-            if not self.ready_sent and self.frame:
-                self.ready_sent = True
-                GLib.idle_add(lambda: send_message(connection, {'type': 'ready'}) and False)
-            if now - self.opened_at >= SPOTLIGHT_DELAY + SPOTLIGHT_SECONDS and self.closing_at is None:
-                scale = window.get_scale_factor()
-                key = (width, height, content, scale)
-                if key not in self.backgrounds:
-                    if len(self.backgrounds) >= 4:
-                        self.backgrounds.clear()
-                    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width * scale, height * scale)
-                    surface.set_device_scale(scale, scale)
-                    background = cairo.Context(surface)
-                    background.set_source_rgba(*self.background, 0.85)
-                    background.paint()
+            else:
+                now = time.monotonic()
+                if self.opened_at is None:
+                    self.opened_at = now
+                alpha = smoothstep((now - self.opened_at) / FADE_IN_SECONDS)
+                if self.closing_at is not None:
+                    alpha *= 1.0 - smoothstep((now - self.closing_at) / FADE_OUT_SECONDS)
+                if not self.ready_sent and self.frame:
+                    self.ready_sent = True
+                    GLib.idle_add(lambda: send_message(connection, {'type': 'ready'}) and False)
+                if now - self.opened_at >= SPOTLIGHT_DELAY + SPOTLIGHT_SECONDS and self.closing_at is None:
+                    scale = window.get_scale_factor()
+                    key = (width, height, content, scale)
+                    if key not in self.backgrounds:
+                        if len(self.backgrounds) >= 4:
+                            self.backgrounds.clear()
+                        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width * scale, height * scale)
+                        surface.set_device_scale(scale, scale)
+                        background = cairo.Context(surface)
+                        background.set_source_rgba(*self.background, 0.85)
+                        background.paint()
+                        if content:
+                            self.spotlight.paint(background, width, height)
+                        self.backgrounds[key] = surface
+                    context.set_operator(cairo.OPERATOR_SOURCE)
+                    context.set_source_surface(self.backgrounds[key], 0, 0)
+                    context.paint()
+                    context.set_operator(cairo.OPERATOR_OVER)
                     if content:
-                        self.spotlight.paint(background, width, height)
-                    self.backgrounds[key] = surface
-                context.set_operator(cairo.OPERATOR_SOURCE)
-                context.set_source_surface(self.backgrounds[key], 0, 0)
-                context.paint()
-                context.set_operator(cairo.OPERATOR_OVER)
-                if content:
-                    self.draw_content(context, width, height, now, scale)
-                return True
-            context.set_operator(cairo.OPERATOR_SOURCE)
-            context.set_source_rgba(*self.background, 0.85 * alpha)
-            context.paint()
-            context.set_operator(cairo.OPERATOR_OVER)
-            if content and alpha > 0:
-                light = smoothstep((now - self.opened_at - SPOTLIGHT_DELAY) / SPOTLIGHT_SECONDS)
-                self.spotlight.paint(context, width, height, alpha * light)
-                self.draw_content(context, width, height, now, window.get_scale_factor(), alpha)
+                        self.draw_content(context, width, height, now, scale)
+                else:
+                    context.set_operator(cairo.OPERATOR_SOURCE)
+                    context.set_source_rgba(*self.background, 0.85 * alpha)
+                    context.paint()
+                    context.set_operator(cairo.OPERATOR_OVER)
+                    if content and alpha > 0:
+                        light = smoothstep((now - self.opened_at - SPOTLIGHT_DELAY) / SPOTLIGHT_SECONDS)
+                        self.spotlight.paint(context, width, height, alpha * light)
+                        self.draw_content(context, width, height, now, window.get_scale_factor(), alpha)
             return True
 
         def draw_content(self, context, width, height, now, scale, content_alpha=1.0):

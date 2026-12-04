@@ -61,9 +61,9 @@ def draw_ribbon_bow(cr, bx, by, ribbon_ang=0.0, scale=1.0):
     """Render decorative ribbon bow symmetrically aligned with the ribbon axis."""
     cr.save()
     cr.translate(bx, by)
-    if ribbon_ang != 0.0:
+    if not math.isclose(ribbon_ang, 0.0, abs_tol=1e-9):
         cr.rotate(ribbon_ang)
-    if scale != 1.0:
+    if not math.isclose(scale, 1.0, rel_tol=1e-9, abs_tol=1e-9):
         cr.scale(scale, scale)
 
     wing_w, wing_h = 70.0, 35.0

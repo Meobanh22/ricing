@@ -25,6 +25,8 @@ for p in (POPUPS_DIR, SCRIPTS_ROOT, SYSTEM_DIR, SERVICES_DIR):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from ui_core import get_runtime_dir  # noqa: E402
+
 try:
     from palette import (  # noqa: E402,F401
         CREAM_WHITE,
@@ -74,5 +76,7 @@ except ImportError:
             h = ''.join(c * 2 for c in h)
         return (int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0, float(alpha))
 
-PID_FILE = "/tmp/control_center.pid"
+_RUNTIME_DIR = get_runtime_dir()
+PID_FILE = os.path.join(_RUNTIME_DIR, "control_center.pid")
+PAGE_FILE = os.path.join(_RUNTIME_DIR, "control_center_page.txt")
 CACHE_FILE = os.path.expanduser("~/.cache/notifications.json")

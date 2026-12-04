@@ -5,6 +5,7 @@ import argparse
 import colorsys
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -37,6 +38,14 @@ PRESETS = {
         },
     }
 }
+
+
+def _normalize_hex_color(value: str) -> str:
+    """Validate and normalize a 6-digit hex color string (#RRGGBB)."""
+    cleaned = value.strip()
+    if not re.match(r"^#?[0-9a-fA-F]{6}$", cleaned):
+        raise ValueError(f"Invalid hex color: {value!r}")
+    return f"#{cleaned.lstrip('#').upper()}"
 
 
 def hex_to_rgb(h: str):
@@ -247,9 +256,13 @@ def apply_theme_to_all_components(theme_name: str, colors: dict):
         subprocess.run("swaync-client -R -rs 2>/dev/null || true", shell=True)
         for proc in ["control_center.py", "settings.py", "shelf.py", "desktop_widgets.py"]:
             subprocess.run(["pkill", "-f", proc], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for pf in ["/tmp/control_center.pid", "/tmp/settings.pid", "/tmp/shelf.pid"]:
+        runtime_dir = os.path.join(
+            os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/serena/run"),
+            "serena",
+        )
+        for pf in ("control_center.pid", "settings.pid", "shelf.pid"):
             try:
-                os.remove(pf)
+                os.remove(os.path.join(runtime_dir, pf))
             except OSError:
                 pass
         widgets_script = os.path.join(user_config, "hypr", "scripts", "widgets", "desktop_widgets.py")
@@ -261,7 +274,7 @@ def apply_theme_to_all_components(theme_name: str, colors: dict):
             )
         msg = f"Applied palette: {theme_name}\nAccent: {colors['vivid_red']} | Background: {colors['dark_wine']}"
         subprocess.run(
-            ["notify-send", "-i", "preferences-desktop-theme", "✿ System Theme Synchronized ✿", msg],
+            ["notify-send", "-i", "preferences-desktop-theme", "--", "✿ System Theme Synchronized ✿", msg],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -425,12 +438,16 @@ def main():
 
     if args.accent or args.bg or args.ribbon:
         overrides = {}
-        if args.bg:
-            overrides["dark_wine"] = args.bg if args.bg.startswith("#") else f"#{args.bg}"
-        if args.accent:
-            overrides["vivid_red"] = args.accent if args.accent.startswith("#") else f"#{args.accent}"
-        if args.ribbon:
-            overrides["sky_blue"] = args.ribbon if args.ribbon.startswith("#") else f"#{args.ribbon}"
+        try:
+            if args.bg:
+                overrides["dark_wine"] = _normalize_hex_color(args.bg)
+            if args.accent:
+                overrides["vivid_red"] = _normalize_hex_color(args.accent)
+            if args.ribbon:
+                overrides["sky_blue"] = _normalize_hex_color(args.ribbon)
+        except ValueError as err:
+            print(f"Error: {err}", file=sys.stderr)
+            return
         custom_colors = build_primitive_colors(overrides, load_existing_colors())
         label = overrides.get("vivid_red") or overrides.get("dark_wine") or overrides.get("sky_blue") or "Custom"
         apply_theme_to_all_components(f"Custom ({label})", custom_colors)

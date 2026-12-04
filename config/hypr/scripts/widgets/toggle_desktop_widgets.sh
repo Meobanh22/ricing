@@ -2,20 +2,22 @@
 # toggle_desktop_widgets.sh — Toggle desktop background widgets.
 
 SCRIPT_PATH="$HOME/.config/hypr/scripts/widgets/desktop_widgets.py"
-PID_FILE="/tmp/desktop_widgets.pid"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/serena/run}/serena"
+mkdir -p -m 700 "$RUNTIME_DIR"
+PID_FILE="$RUNTIME_DIR/desktop_widgets.pid"
 
 # Fallback to local script directory or repo path
-if [ ! -f "$SCRIPT_PATH" ]; then
+if [[ ! -f "$SCRIPT_PATH" ]]; then
     SCRIPT_PATH="$(dirname "$0")/desktop_widgets.py"
 fi
-if [ ! -f "$SCRIPT_PATH" ]; then
+if [[ ! -f "$SCRIPT_PATH" ]]; then
     SCRIPT_PATH="$HOME/custom/config/hypr/scripts/widgets/desktop_widgets.py"
 fi
 
 # 1. Quick check via PID file
-if [ -f "$PID_FILE" ]; then
+if [[ -f "$PID_FILE" ]]; then
     PID=$(cat "$PID_FILE" 2>/dev/null)
-    if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; then
+    if [[ -n "$PID" ]] && kill -0 "$PID" 2>/dev/null; then
         kill -15 "$PID" 2>/dev/null
         rm -f "$PID_FILE"
         exit 0

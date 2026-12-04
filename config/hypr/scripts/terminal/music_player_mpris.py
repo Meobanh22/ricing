@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # music_player_mpris.py — Desktop media controls for the local terminal player.
 
+import math
 import subprocess
 import threading
 from urllib.parse import unquote, urlparse
@@ -132,7 +133,7 @@ class MediaService:
             with self.player.lock:
                 self.player.loop = value
             self.player.notify()
-        elif name == 'Rate' and value == 1.0:
+        elif name == 'Rate' and math.isclose(value, 1.0, rel_tol=1e-9, abs_tol=1e-9):
             pass
         else:
             return False
@@ -183,18 +184,17 @@ class MediaService:
             self.pending = False
             seeked = self.seek_pending
             self.seek_pending = False
-        if self.closed or self.connection is None:
-            return False
-        properties = self.properties(PLAYER)
-        changed = {k: v for k, v in properties.items()
-                   if k != 'Position' and self.last_properties.get(k) != v}
-        if changed:
-            self.connection.emit_signal(None, OBJECT_PATH, 'org.freedesktop.DBus.Properties',
-                                        'PropertiesChanged', GLib.Variant('(sa{sv}as)', (PLAYER, changed, [])))
-            self.last_properties = properties
-        if seeked:
-            self.connection.emit_signal(None, OBJECT_PATH, PLAYER, 'Seeked',
-                                        GLib.Variant('(x)', (round(self.player.position * 1_000_000),)))
+        if not self.closed and self.connection is not None:
+            properties = self.properties(PLAYER)
+            changed = {k: v for k, v in properties.items()
+                       if k != 'Position' and self.last_properties.get(k) != v}
+            if changed:
+                self.connection.emit_signal(None, OBJECT_PATH, 'org.freedesktop.DBus.Properties',
+                                            'PropertiesChanged', GLib.Variant('(sa{sv}as)', (PLAYER, changed, [])))
+                self.last_properties = properties
+            if seeked:
+                self.connection.emit_signal(None, OBJECT_PATH, PLAYER, 'Seeked',
+                                            GLib.Variant('(x)', (round(self.player.position * 1_000_000),)))
         return False
 
     def close(self):

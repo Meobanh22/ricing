@@ -15,7 +15,9 @@ from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
 
 CACHE_FILE = os.path.expanduser("~/.cache/notifications.json")
-PID_FILE = "/tmp/notif_daemon.pid"
+_RUNTIME_DIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/serena/run"), "serena")
+os.makedirs(_RUNTIME_DIR, mode=0o700, exist_ok=True)
+PID_FILE = os.path.join(_RUNTIME_DIR, "notif_daemon.pid")
 
 MAX_NOTIFICATIONS = 20
 

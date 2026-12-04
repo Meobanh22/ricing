@@ -99,16 +99,16 @@ def get_user_location(force_refresh=False):
     local_offset = -time.timezone if (time.localtime().tm_isdst == 0) else -time.altzone
 
     try:
-        req = urllib.request.Request("http://ip-api.com/json", headers={'User-Agent': 'Mozilla/5.0'})
+        req = urllib.request.Request("https://get.geojs.io/v1/ip/geo.json", headers={'User-Agent': 'curl/8.0'})
         with urllib.request.urlopen(req, timeout=3) as resp:
             data = json.loads(resp.read().decode('utf-8'))
-            if data.get("status") == "success" and "lat" in data and "lon" in data:
-                lat, lon = float(data["lat"]), float(data["lon"])
+            if "latitude" in data and "longitude" in data:
+                lat, lon = float(data["latitude"]), float(data["longitude"])
                 city = data.get("city", "Hanoi")
                 ip_tz = data.get("timezone", "")
                 is_vpn = False
                 if abs(local_offset - 25200) < 1800:
-                    if not (ip_tz.startswith("Asia/Ho_Chi_Minh") or ip_tz.startswith("Asia/Bangkok") or data.get("countryCode") == "VN"):
+                    if not (ip_tz.startswith("Asia/Ho_Chi_Minh") or ip_tz.startswith("Asia/Bangkok") or data.get("country_code") == "VN"):
                         is_vpn = True
                 if not is_vpn:
                     try:

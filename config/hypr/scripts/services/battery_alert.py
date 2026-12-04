@@ -17,7 +17,9 @@ try:
 except ImportError:
     from services.power import PowerService
 
-PID_FILE = "/tmp/battery_alert.pid"
+_RUNTIME_DIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/serena/run"), "serena")
+os.makedirs(_RUNTIME_DIR, mode=0o700, exist_ok=True)
+PID_FILE = os.path.join(_RUNTIME_DIR, "battery_alert.pid")
 
 def acquire_pid():
     if os.path.exists(PID_FILE):

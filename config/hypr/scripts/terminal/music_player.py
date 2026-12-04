@@ -378,7 +378,7 @@ def main(visualizer=None):
 
 
 def tempfile_runtime():
-    return '/tmp/serena-player-' + str(os.getuid())
+    return str(Path.home() / '.cache' / 'serena-player')
 
 
 if __name__ == '__main__':

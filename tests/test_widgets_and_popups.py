@@ -2,8 +2,11 @@
 # test_widgets_and_popups.py — Unit test suite for extracted panels, control_center_pkg, shelf_pkg, and settings_pkg modules.
 
 import os
+import stat
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import cairo
@@ -170,6 +173,82 @@ class TestSettingsShapes(unittest.TestCase):
             renderer.draw_transition_state(cr, OPEN_W, OPEN_H)
         renderer.draw_open_state(cr, OPEN_W, OPEN_H)
         self.assertTrue(any(surface.get_data()))
+
+
+class TestSecurityHardening(unittest.TestCase):
+    def test_get_runtime_dir_private_and_not_tmp(self):
+        from ui_core import get_runtime_dir
+
+        with tempfile.TemporaryDirectory() as td:
+            with patch.dict(os.environ, {"XDG_RUNTIME_DIR": td}):
+                rdir = get_runtime_dir()
+                self.assertEqual(rdir, os.path.join(td, "serena"))
+                mode = stat.S_IMODE(os.stat(rdir).st_mode)
+                self.assertEqual(mode, 0o700)
+
+        with patch.dict(os.environ, {"XDG_RUNTIME_DIR": ""}), \
+             patch("os.makedirs"):
+            fallback_dir = get_runtime_dir()
+            self.assertFalse(fallback_dir.startswith("/tmp/"))
+            self.assertTrue(fallback_dir.endswith(os.path.join(".cache", "serena", "run", "serena")))
+
+    def test_safe_pin_image_path_blocks_traversal(self):
+        from shelf_pkg.constants import PINS_DIR
+
+        valid = os.path.join(PINS_DIR, "pin_123.png")
+        self.assertEqual(ShelfStorageMixin._safe_pin_image_path(valid), os.path.realpath(valid))
+        self.assertIsNone(ShelfStorageMixin._safe_pin_image_path(os.path.join(PINS_DIR, "..", "outside.png")))
+        self.assertIsNone(ShelfStorageMixin._safe_pin_image_path("/etc/passwd"))
+        self.assertIsNone(ShelfStorageMixin._safe_pin_image_path(None))
+
+    def test_wallpaper_switcher_passes_double_dash(self):
+        sys_dir = os.path.join(SCRIPTS_DIR, "system")
+        if sys_dir not in sys.path:
+            sys.path.insert(0, sys_dir)
+        import wallpaper_switcher
+
+        with tempfile.NamedTemporaryFile(suffix=".png") as tf:
+            calls = []
+
+            def fake_run(cmd, **kwargs):
+                calls.append(cmd)
+                return type("Res", (), {"returncode": 0})()
+
+            with patch.object(wallpaper_switcher.shutil, "which", side_effect=lambda name: name == "awww"), \
+                 patch.object(wallpaper_switcher.subprocess, "run", side_effect=fake_run), \
+                 patch.object(wallpaper_switcher.shutil, "copy2"):
+                wallpaper_switcher.set_wallpaper(tf.name)
+
+            img_calls = [c for c in calls if len(c) >= 2 and c[:2] == ["awww", "img"]]
+            self.assertEqual(len(img_calls), 1)
+            cmd = img_calls[0]
+            self.assertIn("--", cmd)
+            dash_idx = cmd.index("--")
+            self.assertEqual(cmd[dash_idx + 1], os.path.realpath(tf.name))
+
+    def test_theme_manager_normalize_hex_color(self):
+        scripts_dir = os.path.join(REPO_ROOT, "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import theme_manager
+
+        self.assertEqual(theme_manager._normalize_hex_color("f02d4c"), "#F02D4C")
+        self.assertEqual(theme_manager._normalize_hex_color(" #dc1a36 "), "#DC1A36")
+        for bad in ("--urgency=critical", "#12345", "javascript:alert(1)", ""):
+            with self.assertRaises(ValueError):
+                theme_manager._normalize_hex_color(bad)
+
+    def test_track_id_uses_sha256(self):
+        term_dir = os.path.join(SCRIPTS_DIR, "terminal")
+        if term_dir not in sys.path:
+            sys.path.insert(0, term_dir)
+        from music_player_engine import Track
+
+        tid = Track(Path("/tmp/song.m4a"), "Song").track_id
+        self.assertTrue(tid.startswith("/org/serena/track/"))
+        digest = tid.removeprefix("/org/serena/track/")
+        self.assertEqual(len(digest), 64)
+        self.assertTrue(all(c in "0123456789abcdef" for c in digest))
 
 
 if __name__ == "__main__":

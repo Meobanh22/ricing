@@ -19,6 +19,8 @@ for p in (POPUPS_DIR, SCRIPTS_ROOT, SYSTEM_DIR):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from ui_core import get_runtime_dir  # noqa: E402
+
 try:
     from palette import (  # noqa: E402,F401
         CREAM_WHITE,
@@ -80,9 +82,11 @@ SHELF_DIR = os.path.expanduser("~/.cache/shelf")
 if not os.path.exists(SHELF_DIR) and os.path.exists(os.path.expanduser("~/.cache/serena/shelf")):
     SHELF_DIR = os.path.expanduser("~/.cache/serena/shelf")
 
+_RUNTIME_DIR = get_runtime_dir()
 CLIPHIST_DB = os.path.expanduser("~/.cache/cliphist/db")
-PID_FILE = "/tmp/shelf.pid"
-MODE_FILE = "/tmp/shelf.mode"
+PID_FILE = os.path.join(_RUNTIME_DIR, "shelf.pid")
+MODE_FILE = os.path.join(_RUNTIME_DIR, "shelf.mode")
+ZOOM_PREVIEW_FILE = os.path.join(_RUNTIME_DIR, "zoom_preview.png")
 
 PINNED_FILE = os.path.expanduser("~/.cache/shelf_pinned_clips.json")
 if not os.path.exists(PINNED_FILE) and os.path.exists(os.path.expanduser("~/.cache/serena_pinned_clips.json")):
@@ -92,7 +96,7 @@ PINS_DIR = os.path.expanduser("~/.cache/shelf_pins")
 if not os.path.exists(PINS_DIR) and os.path.exists(os.path.expanduser("~/.cache/serena_pins")):
     PINS_DIR = os.path.expanduser("~/.cache/serena_pins")
 
-POSITION_CACHE = "/tmp/shelf_pos.json"
+POSITION_CACHE = os.path.join(_RUNTIME_DIR, "shelf_pos.json")
 os.makedirs(SHELF_DIR, exist_ok=True)
 os.makedirs(PINS_DIR, exist_ok=True)
 

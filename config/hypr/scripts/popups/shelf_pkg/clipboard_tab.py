@@ -334,8 +334,6 @@ class ShelfClipboardMixin:
         return False
 
     def check_cliphist_update(self):
-        if not self.get_visible():
-            return True
-        if self._invalidate_clip_cache_if_stale() and self.active_tab == "clip":
+        if self.get_visible() and self._invalidate_clip_cache_if_stale() and self.active_tab == "clip":
             self.refresh_clipboard()
         return True

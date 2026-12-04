@@ -27,8 +27,11 @@ for p in (POPUPS_DIR, SCRIPTS_ROOT, SYSTEM_DIR, SERVICES_DIR):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-PID_FILE = "/tmp/settings.pid"
-POSITION_CACHE = "/tmp/settings_pos.json"
+from ui_core import get_runtime_dir  # noqa: E402
+
+_RUNTIME_DIR = get_runtime_dir()
+PID_FILE = os.path.join(_RUNTIME_DIR, "settings.pid")
+POSITION_CACHE = os.path.join(_RUNTIME_DIR, "settings_pos.json")
 CACHE_FILE = os.path.expanduser("~/.cache/notifications.json")
 ASSETS_DIR = os.path.join(HYPR_DIR, "assets")
 FALLBACK_ASSETS_DIR = os.path.expanduser("~/.config/hypr/assets")

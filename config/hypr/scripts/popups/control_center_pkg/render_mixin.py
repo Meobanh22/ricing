@@ -758,35 +758,21 @@ class ControlCenterRenderMixin:
                 alpha = min(1.0, max(0.0, (self.anim_progress - 0.25) / 0.75))
                 cr.set_source_surface(self._cached_content_surf, 0, 0)
                 cr.paint_with_alpha(alpha)
-            cr.restore()
-
-            if not self._cached_top_casing or not self._cached_bot_casing:
-                self._bake_casings()
-            cr.save()
-            cr.set_source_surface(self._cached_top_casing, 0, geo["top_casing_y"])
-            cr.paint()
-            cr.restore()
-
-            cr.save()
-            cr.set_source_surface(self._cached_bot_casing, 0, geo["bot_casing_y"])
-            cr.paint()
-            cr.restore()
-
-            cr.restore()
-            return False
-
-        self._draw_content_elements(cr, cy_top=geo["cy_top"])
+            top_y, bot_y = geo["top_casing_y"], geo["bot_casing_y"]
+        else:
+            self._draw_content_elements(cr, cy_top=geo["cy_top"])
+            top_y, bot_y = 0, 0
         cr.restore()
 
         if not self._cached_top_casing or not self._cached_bot_casing:
             self._bake_casings()
         cr.save()
-        cr.set_source_surface(self._cached_top_casing, 0, 0)
+        cr.set_source_surface(self._cached_top_casing, 0, top_y)
         cr.paint()
         cr.restore()
 
         cr.save()
-        cr.set_source_surface(self._cached_bot_casing, 0, 0)
+        cr.set_source_surface(self._cached_bot_casing, 0, bot_y)
         cr.paint()
         cr.restore()
 

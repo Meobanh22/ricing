@@ -40,7 +40,7 @@ class Track:
 
     @property
     def track_id(self):
-        return '/org/serena/track/' + hashlib.sha1(os.fsencode(self.path)).hexdigest()
+        return '/org/serena/track/' + hashlib.sha256(os.fsencode(self.path)).hexdigest()
 
 
 def read_library(folder, cache_path):

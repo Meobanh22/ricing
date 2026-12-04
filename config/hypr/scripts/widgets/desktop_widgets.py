@@ -27,7 +27,9 @@ from panels.weather_service import (  # noqa: E402,F401
 )
 from panels.weather_widget import Tactile3DTemperatureWidget, WeatherForecastWindow  # noqa: E402,F401
 
-PID_FILE = "/tmp/desktop_widgets.pid"
+_RUNTIME_DIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/serena/run"), "serena")
+os.makedirs(_RUNTIME_DIR, mode=0o700, exist_ok=True)
+PID_FILE = os.path.join(_RUNTIME_DIR, "desktop_widgets.pid")
 
 
 def setup_lifecycle():

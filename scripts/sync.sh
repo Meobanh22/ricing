@@ -311,7 +311,7 @@ APPTIME_EOF
             pkill -f "notif_daemon.py" 2>/dev/null || true
             sleep 0.2
         fi
-        rm -f /tmp/notif_daemon.pid
+        rm -f "${XDG_RUNTIME_DIR:-$HOME/.cache/serena/run}/serena/notif_daemon.pid"
         hyprctl dispatch exec "python3 $HOME/.config/hypr/scripts/services/notif_daemon.py" &>/dev/null || \
         setsid -f python3 "$HOME/.config/hypr/scripts/services/notif_daemon.py" >/dev/null 2>&1
         echo -e "  ${GREEN}✔ Notification daemon reloaded!${NC}"

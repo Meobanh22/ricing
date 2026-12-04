@@ -2,15 +2,17 @@
 # toggle_settings.sh — Toggle settings window.
 
 SCRIPT_PATH="$HOME/.config/hypr/scripts/popups/settings.py"
-if [ ! -f "$SCRIPT_PATH" ]; then
+if [[ ! -f "$SCRIPT_PATH" ]]; then
     SCRIPT_PATH="$(dirname "$0")/settings.py"
 fi
-PID_FILE="/tmp/settings.pid"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/serena/run}/serena"
+mkdir -p -m 700 "$RUNTIME_DIR"
+PID_FILE="$RUNTIME_DIR/settings.pid"
 
 # 1. Quick check via PID file
-if [ -f "$PID_FILE" ]; then
+if [[ -f "$PID_FILE" ]]; then
     PID=$(cat "$PID_FILE" 2>/dev/null)
-    if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; then
+    if [[ -n "$PID" ]] && kill -0 "$PID" 2>/dev/null; then
         kill -USR1 "$PID" 2>/dev/null
         exit 0
     fi

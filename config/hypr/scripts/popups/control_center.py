@@ -22,6 +22,7 @@ from control_center_pkg.constants import (  # noqa: E402
     LIGHT_CYAN,
     SOFT_PINK,
     HAS_LAYER_SHELL,
+    PAGE_FILE,
     PID_FILE,
     GtkLayerShell,
     hex_to_rgba,
@@ -264,7 +265,7 @@ class PokedexControlCenter(
         self.drag_manager.reset_to_default()
 
     def on_sigusr1(self, *args):
-        page_file = "/tmp/control_center_page.txt"
+        page_file = PAGE_FILE
         target_page = None
         if os.path.exists(page_file):
             try:
@@ -398,7 +399,7 @@ def main():
     elif "wifi" in sys.argv:
         app.current_page = "wifi"
 
-    page_file = "/tmp/control_center_page.txt"
+    page_file = PAGE_FILE
     if os.path.exists(page_file):
         try:
             with open(page_file, "r") as f:

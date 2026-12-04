@@ -291,11 +291,10 @@ class ShelfFilesMixin:
         container.pack_start(icon_box, True, True, 0)
 
     def on_shelf_chip_released(self, widget, fpath, event, drag_state):
-        if event.button != 1 or drag_state["dragging"]:
-            return False
-        alloc = widget.get_allocation()
-        if 0 <= event.x <= alloc.width and 0 <= event.y <= alloc.height:
-            subprocess.Popen(["xdg-open", fpath])
+        if event.button == 1 and not drag_state["dragging"]:
+            alloc = widget.get_allocation()
+            if 0 <= event.x <= alloc.width and 0 <= event.y <= alloc.height:
+                subprocess.Popen(["xdg-open", fpath])
         return False
 
     def on_shelf_chip_clicked(self, fpath, event):

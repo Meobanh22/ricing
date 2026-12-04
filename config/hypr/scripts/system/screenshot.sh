@@ -12,18 +12,18 @@ case "$MODE" in
     area)
         # Capture selected area (Super + Shift + S or PrintScreen)
         GEOM="$(slurp 2>/dev/null)"
-        if [ -z "$GEOM" ]; then
+        if [[ -z "$GEOM" ]]; then
             exit 0
         fi
         grim -g "$GEOM" - | tee "$FILE" | wl-copy --type image/png
-        if [ ! -s "$FILE" ]; then
+        if [[ ! -s "$FILE" ]]; then
             rm -f "$FILE"
         fi
         ;;
     edit)
         # Capture selected area and open in Swappy editor
         GEOM="$(slurp 2>/dev/null)"
-        if [ -z "$GEOM" ]; then
+        if [[ -z "$GEOM" ]]; then
             exit 0
         fi
         grim -g "$GEOM" - | swappy -f -

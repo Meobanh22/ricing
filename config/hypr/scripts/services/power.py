@@ -8,6 +8,13 @@ import subprocess
 
 BAT_PATH = "/sys/class/power_supply/BAT0"
 
+
+def _power_mode_file() -> str:
+    base = os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/serena/run")
+    runtime_dir = os.path.join(base, "serena")
+    os.makedirs(runtime_dir, mode=0o700, exist_ok=True)
+    return os.path.join(runtime_dir, "power_mode.txt")
+
 class PowerService:
     @staticmethod
     def get_battery_info() -> dict:
@@ -61,9 +68,7 @@ class PowerService:
             except Exception:
                 pass
 
-        mode_file = "/tmp/power_mode.txt"
-        if not os.path.exists(mode_file) and os.path.exists("/tmp/serena_power_mode.txt"):
-            mode_file = "/tmp/serena_power_mode.txt"
+        mode_file = _power_mode_file()
         if os.path.exists(mode_file):
             try:
                 with open(mode_file, "r") as f:
@@ -97,7 +102,7 @@ class PowerService:
                 pass
 
         try:
-            with open("/tmp/power_mode.txt", "w") as f:
+            with open(_power_mode_file(), "w") as f:
                 f.write("powersave" if mode in ["powersave", "power-saver"] else mode)
         except Exception:
             pass

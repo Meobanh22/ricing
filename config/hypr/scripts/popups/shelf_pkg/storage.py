@@ -158,6 +158,16 @@ class ShelfStorageMixin:
             pins = self.load_pinned_clips()
         return any(self._clip_matches(item, p) for p in pins)
 
+    @staticmethod
+    def _safe_pin_image_path(img_path):
+        if not img_path or not isinstance(img_path, str):
+            return None
+        pins_root = os.path.realpath(PINS_DIR)
+        candidate = os.path.realpath(img_path)
+        if not candidate.startswith(pins_root + os.sep):
+            return None
+        return candidate
+
     def toggle_pin_clip(self, item):
         self.hide_popout()
         pins = self.load_pinned_clips()
@@ -165,10 +175,11 @@ class ShelfStorageMixin:
 
         if found_idx >= 0:
             removed = pins.pop(found_idx)
-            if removed.get("img_path") and os.path.exists(removed["img_path"]):
+            safe_img = self._safe_pin_image_path(removed.get("img_path"))
+            if safe_img and os.path.isfile(safe_img):
                 try:
-                    os.remove(removed["img_path"])
-                except Exception:
+                    os.remove(safe_img)
+                except OSError:
                     pass
             self.save_pinned_clips(pins)
             self.show_toast("📌 Unpinned")

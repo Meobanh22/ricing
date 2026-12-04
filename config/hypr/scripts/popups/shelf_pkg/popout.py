@@ -13,6 +13,7 @@ from shelf_pkg.constants import (
     WINE_RED,
     CREAM_WHITE,
     WIDTH_SHELF,
+    ZOOM_PREVIEW_FILE,
     hex_to_rgba,
 )
 from ui_core import clear_surface, draw_rounded_rect
@@ -362,7 +363,7 @@ class ShelfPopoutMixin:
         btn_open.get_style_context().add_class("action-btn")
 
         def do_open(b):
-            tmp_path = "/tmp/zoom_preview.png"
+            tmp_path = ZOOM_PREVIEW_FILE
             if raw_bytes:
                 with open(tmp_path, "wb") as f:
                     f.write(raw_bytes)

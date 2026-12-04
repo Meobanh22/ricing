@@ -20,6 +20,14 @@ except Exception:
 from gi.repository import Gtk, Gdk
 
 
+def get_runtime_dir() -> str:
+    """Return a private per-user runtime directory (XDG_RUNTIME_DIR/serena or ~/.cache/serena/run/serena)."""
+    base = os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/serena/run")
+    path = os.path.join(base, "serena")
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    return path
+
+
 def get_cursor_pos():
     """
     Queries Hyprland's IPC socket for global hardware cursor coordinates.
@@ -81,7 +89,7 @@ class DraggablePopup:
     ):
         self.window = window
         self.name = name
-        self.cache_file = f"/tmp/{name}_pos.json"
+        self.cache_file = os.path.join(get_runtime_dir(), f"{name}_pos.json")
         self.default_pos = default_pos
         self.bounds_fn = bounds_fn
         self.on_drag_start = on_drag_start

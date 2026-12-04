@@ -83,29 +83,27 @@ class SettingsInteractionMixin:
 
     def on_motion_notify(self, widget, event):
         x, y = event.x, event.y
-        if self.drag_manager.handle_motion(event):
-            return True
+        if not self.drag_manager.handle_motion(event):
+            win = self.get_window()
+            if win and not self.is_dragging:
+                cx = OPEN_W / 2.0
+                panel_w = cx - 33.0
+                panel_h, top_y, extrusion_h = 585.0, 30.0, 4.2
+                bot_y, lx, rx = top_y + panel_h, cx - panel_w, cx
 
-        win = self.get_window()
-        if win and not self.is_dragging:
-            cx = OPEN_W / 2.0
-            panel_w = cx - 33.0
-            panel_h, top_y, extrusion_h = 585.0, 30.0, 4.2
-            bot_y, lx, rx = top_y + panel_h, cx - panel_w, cx
-
-            if self.anim_state == "closed":
-                target = "grab" if (rx <= x <= rx + panel_w and top_y <= y <= bot_y + extrusion_h) else None
-                self._set_cached_cursor(win, target)
-            elif self.anim_state == "open":
-                pad_outer, pad_inner, pad_top, pad_bot = 27.0, 27.0, 36.0, 62.0
-                rsw, rsh = panel_w - pad_outer - pad_inner, panel_h - pad_top - pad_bot
-                hcx, hcy = rx + pad_inner + rsw / 2.0, top_y + pad_top + rsh + pad_bot * 0.50
-                if math.hypot(x - hcx, y - hcy) <= 28.0:
-                    self._set_cached_cursor(win, "pointer")
-                elif lx <= x <= rx + panel_w and top_y <= y <= bot_y + extrusion_h:
-                    self._set_cached_cursor(win, "grab")
-                else:
-                    self._set_cached_cursor(win, None)
+                if self.anim_state == "closed":
+                    target = "grab" if (rx <= x <= rx + panel_w and top_y <= y <= bot_y + extrusion_h) else None
+                    self._set_cached_cursor(win, target)
+                elif self.anim_state == "open":
+                    pad_outer, pad_inner, pad_top, pad_bot = 27.0, 27.0, 36.0, 62.0
+                    rsw, rsh = panel_w - pad_outer - pad_inner, panel_h - pad_top - pad_bot
+                    hcx, hcy = rx + pad_inner + rsw / 2.0, top_y + pad_top + rsh + pad_bot * 0.50
+                    if math.hypot(x - hcx, y - hcy) <= 28.0:
+                        self._set_cached_cursor(win, "pointer")
+                    elif lx <= x <= rx + panel_w and top_y <= y <= bot_y + extrusion_h:
+                        self._set_cached_cursor(win, "grab")
+                    else:
+                        self._set_cached_cursor(win, None)
         return True
 
     def on_scroll(self, widget, event):

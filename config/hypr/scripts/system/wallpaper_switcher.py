@@ -50,11 +50,16 @@ def get_current_wallpaper(files):
     return files[0]
 
 def set_wallpaper(filepath):
-    if not filepath or not os.path.isfile(filepath):
+    if not filepath:
         print(f"Error: Wallpaper file not found: {filepath}")
         return
 
-    filename = os.path.basename(filepath)
+    resolved_path = os.path.realpath(filepath)
+    if not resolved_path or resolved_path.startswith("-") or not os.path.isfile(resolved_path):
+        print(f"Error: Wallpaper file not found: {filepath}")
+        return
+
+    filename = os.path.basename(resolved_path)
     print(f"✿ Applying wallpaper: {filename}")
 
     # Record current wallpaper state
@@ -76,16 +81,18 @@ def set_wallpaper(filepath):
 
         # Smooth 45-degree wipe transition
         subprocess.run([
-            cmd, "img", filepath,
+            cmd, "img",
             "--transition-type", "wipe",
             "--transition-angle", "45",
             "--transition-step", "90",
-            "--transition-fps", "60"
+            "--transition-fps", "60",
+            "--",
+            resolved_path,
         ], stderr=subprocess.DEVNULL)
 
     # 2. Update GNOME settings for consistency
     if shutil.which("gsettings"):
-        uri = Path(filepath).resolve().as_uri()
+        uri = Path(resolved_path).as_uri()
         subprocess.run(["gsettings", "set", "org.gnome.desktop.background", "picture-uri", uri], stderr=subprocess.DEVNULL)
         subprocess.run(["gsettings", "set", "org.gnome.desktop.background", "picture-uri-dark", uri], stderr=subprocess.DEVNULL)
 
@@ -93,7 +100,7 @@ def set_wallpaper(filepath):
     try:
         lock_wp = os.path.expanduser("~/.config/hypr/wallpaper_effects/.wallpaper_current")
         os.makedirs(os.path.dirname(lock_wp), exist_ok=True)
-        shutil.copy2(filepath, lock_wp)
+        shutil.copy2(resolved_path, lock_wp)
     except Exception:
         pass
 

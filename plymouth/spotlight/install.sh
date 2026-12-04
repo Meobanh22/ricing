@@ -139,8 +139,8 @@ if [ -f /etc/grub.d/20_linux_xen ]; then
 fi
 
 # 7b. Neutralize EndeavourOS purple splash image so no component can ever load it
-if [ -f /usr/share/endeavouros/splash.png ]; then
-    if [ ! -f /usr/share/endeavouros/splash.png.bak ]; then
+if [[ -f /usr/share/endeavouros/splash.png ]]; then
+    if [[ ! -f /usr/share/endeavouros/splash.png.bak ]]; then
         echo "  -> Backing up original purple EndeavourOS splash to /usr/share/endeavouros/splash.png.bak..."
         sudo cp -f /usr/share/endeavouros/splash.png /usr/share/endeavouros/splash.png.bak
     fi
@@ -148,8 +148,8 @@ if [ -f /usr/share/endeavouros/splash.png ]; then
     sudo cp -f "$THEME_SRC/background.png" /usr/share/endeavouros/splash.png
 fi
 
-if [ -f /etc/default/grub ]; then
-    if [ ! -f /etc/default/grub.serena.bak ]; then
+if [[ -f /etc/default/grub ]]; then
+    if [[ ! -f /etc/default/grub.serena.bak ]]; then
         sudo cp -f /etc/default/grub /etc/default/grub.serena.bak
     fi
 
