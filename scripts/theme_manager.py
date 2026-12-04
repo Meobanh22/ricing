@@ -332,17 +332,14 @@ def run_interactive_menu():
     elif choice == custom_opt:
         print("\n\033[1;34m--- ENTER CUSTOM HEX COLORS (e.g. #DC1A36 or DC1A36) ---\033[0m")
         try:
-            bg_in = input("1. Window Background Hex (Default: #201011): ").strip() or "#201011"
-            if not bg_in.startswith("#"):
-                bg_in = "#" + bg_in
-            accent_in = input("2. Accent Hex (Default: #DC1A36): ").strip() or "#DC1A36"
-            if not accent_in.startswith("#"):
-                accent_in = "#" + accent_in
-            ribbon_in = input("3. Ribbon Hex (Default: #50A6FF): ").strip() or "#50A6FF"
-            if not ribbon_in.startswith("#"):
-                ribbon_in = "#" + ribbon_in
+            bg_in = _normalize_hex_color(input("1. Window Background Hex (Default: #201011): ").strip() or "#201011")
+            accent_in = _normalize_hex_color(input("2. Accent Hex (Default: #DC1A36): ").strip() or "#DC1A36")
+            ribbon_in = _normalize_hex_color(input("3. Ribbon Hex (Default: #50A6FF): ").strip() or "#50A6FF")
         except (KeyboardInterrupt, EOFError):
             print("\nCancelled.")
+            return
+        except ValueError as err:
+            print(f"Error: {err}", file=sys.stderr)
             return
 
         custom_colors = build_primitive_colors(
@@ -379,8 +376,11 @@ def run_rofi_menu():
         proc_hex = subprocess.run(["rofi", "-dmenu", "-p", "Enter Accent Hex (e.g. #DC1A36)"], input="", text=True, stdout=subprocess.PIPE)
         custom_accent = proc_hex.stdout.strip()
         if custom_accent:
-            if not custom_accent.startswith("#"):
-                custom_accent = "#" + custom_accent
+            try:
+                custom_accent = _normalize_hex_color(custom_accent)
+            except ValueError as err:
+                print(f"Error: {err}", file=sys.stderr)
+                return
             custom_colors = build_primitive_colors({"vivid_red": custom_accent}, load_existing_colors())
             apply_theme_to_all_components(f"Custom ({custom_accent})", custom_colors)
 

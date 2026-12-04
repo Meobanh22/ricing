@@ -2,6 +2,7 @@
 # wallpaper_switcher.py — Wallpaper switcher tool.
 
 import os
+import re
 import sys
 import glob
 import subprocess
@@ -49,14 +50,24 @@ def get_current_wallpaper(files):
             pass
     return files[0]
 
-def set_wallpaper(filepath):
-    if not filepath:
-        print(f"Error: Wallpaper file not found: {filepath}")
-        return
+def _validate_wallpaper_path(filepath: str) -> str:
+    if not filepath or not isinstance(filepath, str):
+        raise ValueError(f"Wallpaper file not found: {filepath}")
+    resolved = os.path.realpath(filepath)
+    if not re.match(r"^/[\w ./()@+\[\],~'-]+\.[A-Za-z0-9]{2,5}$", resolved):
+        raise ValueError(f"Invalid wallpaper path: {filepath}")
+    if os.path.splitext(resolved)[1].lower() not in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif"}:
+        raise ValueError(f"Unsupported wallpaper format: {filepath}")
+    if not os.path.isfile(resolved):
+        raise ValueError(f"Wallpaper file not found: {filepath}")
+    return resolved
 
-    resolved_path = os.path.realpath(filepath)
-    if not resolved_path or resolved_path.startswith("-") or not os.path.isfile(resolved_path):
-        print(f"Error: Wallpaper file not found: {filepath}")
+
+def set_wallpaper(filepath):
+    try:
+        resolved_path = _validate_wallpaper_path(filepath)
+    except ValueError as err:
+        print(f"Error: {err}")
         return
 
     filename = os.path.basename(resolved_path)

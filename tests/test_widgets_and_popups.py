@@ -208,6 +208,11 @@ class TestSecurityHardening(unittest.TestCase):
         import wallpaper_switcher
 
         with tempfile.NamedTemporaryFile(suffix=".png") as tf:
+            self.assertEqual(wallpaper_switcher._validate_wallpaper_path(tf.name), os.path.realpath(tf.name))
+            for bad_path in ("-flag.png", f"{tf.name}\n--help", "/tmp/script.sh"):
+                with self.assertRaises(ValueError):
+                    wallpaper_switcher._validate_wallpaper_path(bad_path)
+
             calls = []
 
             def fake_run(cmd, **kwargs):
