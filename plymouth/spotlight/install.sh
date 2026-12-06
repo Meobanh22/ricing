@@ -149,8 +149,8 @@ if [[ -f /usr/share/endeavouros/splash.png ]]; then
 fi
 
 if [[ -f /etc/default/grub ]]; then
-    if [[ ! -f /etc/default/grub.serena.bak ]]; then
-        sudo cp -f /etc/default/grub /etc/default/grub.serena.bak
+    if [[ ! -f /etc/default/grub.spotlight.bak ]]; then
+        sudo cp -f /etc/default/grub /etc/default/grub.spotlight.bak
     fi
 
     # Disable EndeavourOS splash image in GRUB so it doesn't leave stray buffers

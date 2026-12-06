@@ -634,6 +634,20 @@ noise_reduction = 65
     os.makedirs(fastfetch_dir, exist_ok=True)
     fastfetch_path = os.path.join(fastfetch_dir, "config.jsonc")
 
+    palette_dots_format = " ".join(
+        f"{{#{c}}}●"
+        for c in (
+            light_wine,
+            dark_ruby,
+            wine_red,
+            vivid_red,
+            muted_pink,
+            soft_pink,
+            sky_blue,
+            cream_white,
+        )
+    )
+
     fastfetch_data = {
         "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
         "logo": {
@@ -678,7 +692,7 @@ noise_reduction = 65
             {"type": "disk", "key": " Disk", "folders": "/", "format": "{1} / {2} ({3})"},
             {"type": "battery", "key": " Battery", "format": "{4} [{5}]"},
             {"type": "separator", "string": "┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈", "outputColor": muted_pink},
-            {"type": "colors", "symbol": "circle"},
+            {"type": "custom", "format": palette_dots_format},
         ],
     }
 
@@ -689,9 +703,13 @@ noise_reduction = 65
         display["color"] = fastfetch_data["display"]["color"]
         display.setdefault("percent", {})["color"] = fastfetch_data["display"]["percent"]["color"]
         display.setdefault("bar", {})["color"] = fastfetch_data["display"]["bar"]["color"]
-        for module in existing_fastfetch.get("modules", []):
+        for idx, module in enumerate(existing_fastfetch.get("modules", [])):
             if module.get("type") == "separator":
                 module["outputColor"] = muted_pink
+            elif module.get("type") == "colors" or (
+                module.get("type") == "custom" and "●" in module.get("format", "")
+            ):
+                existing_fastfetch["modules"][idx] = {"type": "custom", "format": palette_dots_format}
         fastfetch_data = existing_fastfetch
 
     with open(fastfetch_path, "w", encoding="utf-8") as f:
@@ -746,8 +764,8 @@ color1 {vivid_red}
 color9 {light_red}
 
 # Green
-color2 {soft_green}
-color10 {soft_green}
+color2 {sky_blue}
+color10 {sky_blue}
 
 # Yellow
 color3 {warm_yellow}

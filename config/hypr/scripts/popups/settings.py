@@ -133,7 +133,6 @@ class SettingsWindow(
         self._polling = False
         self._poll_id = None
 
-        self.load_assets()
         with open(PID_FILE, "w") as f:
             f.write(str(os.getpid()))
 

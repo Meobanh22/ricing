@@ -45,11 +45,11 @@ Anime minimalist dotfiles configuration system inspired by Serena, running on **
 | `Super + N` | Toggle Control Center (Quick Settings & Alerts) |
 | `Super + P` | Toggle Settings & Device Status Popup |
 | `Super + M` | Toggle Music Visualizer |
-| `Super + V` | Toggle Serena Shelf (Clipboard History) |
-| `Super + D` | Toggle Serena Shelf (File Pinning Shelf) |
+| `Super + V` | Toggle Shelf (Clipboard History) |
+| `Super + D` | Toggle Shelf (File Pinning Shelf) |
 | `Super + W` | Switch to Next Wallpaper |
 | `Ctrl + Shift + Space` | Toggle Vietnamese Input Method (Ngó Sen / Fcitx5) |
-| `Super + L` | Lock Screen (Hyprlock Serena) |
+| `Super + L` | Lock Screen (Hyprlock) |
 | `Super + Escape` | Open Power Menu (Wlogout) |
 | `Ctrl + Shift + Esc` | Open System Monitor (btop) |
 | `Print` / `Super + Shift + S` | Capture Screenshot (Grim + Slurp) |
@@ -79,9 +79,8 @@ custom/ (Repository Root)
 │   └── Thunar/             # Custom file manager actions
 ├── assets/                 # Production ready assets
 │   ├── wallpapers/         # Curated HD wallpapers
-│   ├── avatars/            # Serena profile & Sylveon avatars
+│   ├── avatars/            # Serena avatars (profile & lockscreen)
 │   ├── icons/              # Vector & PNG icons
-│   ├── illustrations/      # Minimalist illustrations
 │   ├── pokemon/            # Pokémon sprites
 │   ├── banners/            # Cover banners
 │   └── cursors/            # Sylveon Custom dual cursor theme

@@ -19,7 +19,7 @@ class IdleBackdropTests(unittest.TestCase):
     def test_background_stays_normal_for_six_seconds_then_fades_to_zero(self):
         backdrop = self.make_backdrop()
         self.assertEqual(backdrop.update(now=5.99), '')
-        self.assertIn('Serena Music Focus', backdrop.update(now=6))
+        self.assertIn('Music Player Focus', backdrop.update(now=6))
         self.assertIn('@0.500', backdrop.update(now=6.4))
         self.assertIn('@0.000', backdrop.update(now=6.81))
         self.assertEqual(backdrop.update(now=7), '')
@@ -29,7 +29,7 @@ class IdleBackdropTests(unittest.TestCase):
         backdrop.update(now=6)
         backdrop.update(now=6.81)
         backdrop.interact(now=7)
-        self.assertIn('Serena Music\x1b', backdrop.update(now=7))
+        self.assertIn('Music Player\x1b', backdrop.update(now=7))
         self.assertIn('@0.500', backdrop.update(now=7.4))
         self.assertIn('transparent_background_color7\x1b', backdrop.update(now=7.81))
         self.assertEqual(backdrop.update(now=8), '')
@@ -38,7 +38,7 @@ class IdleBackdropTests(unittest.TestCase):
         backdrop = self.make_backdrop()
         backdrop.interact(now=5)
         self.assertEqual(backdrop.update(now=10.9), '')
-        self.assertIn('Serena Music Focus', backdrop.update(now=11))
+        self.assertIn('Music Player Focus', backdrop.update(now=11))
 
     def test_desktop_focus_keeps_background_clear_while_controls_are_used(self):
         backdrop = self.make_backdrop()
@@ -48,7 +48,7 @@ class IdleBackdropTests(unittest.TestCase):
         backdrop.interact(now=2)
         self.assertEqual(backdrop.update(now=2), '')
         backdrop.forced = False
-        self.assertIn('Serena Music\x1b', backdrop.update(now=2))
+        self.assertIn('Music Player\x1b', backdrop.update(now=2))
         self.assertIn('transparent_background_color7\x1b', backdrop.update(now=2.81))
 
     def test_close_restores_colors_title_and_mouse_modes_once(self):
@@ -94,7 +94,7 @@ class IdleBackdropTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('music_control', Path(__file__).resolve().parents[1] / 'config/kitty/music_control.py')
         control = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(control)
-        window = SimpleNamespace(title='Serena Music Focus')
+        window = SimpleNamespace(title='Music Player Focus')
         command = {'cmd': 'set-background-opacity', 'payload': {'opacity': 0.5}}
         self.assertTrue(control.is_cmd_allowed(command, window, False, {}))
         self.assertFalse(control.is_cmd_allowed(command, window, True, {}))

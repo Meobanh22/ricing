@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Serena Music
+Name=Music Player
 GenericName=Music Player
 Comment=Local music library, lyrics and audio visualizer
 Exec=sh -c 'exec "$HOME/.config/hypr/scripts/terminal/open_music_player.sh"'

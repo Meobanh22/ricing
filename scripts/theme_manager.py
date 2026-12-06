@@ -257,8 +257,8 @@ def apply_theme_to_all_components(theme_name: str, colors: dict):
         for proc in ["control_center.py", "settings.py", "shelf.py", "desktop_widgets.py"]:
             subprocess.run(["pkill", "-f", proc], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         runtime_dir = os.path.join(
-            os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/serena/run"),
-            "serena",
+            os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/hypr-ui/run"),
+            "hypr-ui",
         )
         for pf in ("control_center.pid", "settings.pid", "shelf.pid"):
             try:
@@ -299,7 +299,7 @@ def load_existing_colors() -> dict:
 
 def run_interactive_menu():
     print("\033[1;35m" + "=" * 65 + "\033[0m")
-    print("\033[1;31m   ✿ SERENA SYSTEM COLOR & THEME CONTROLLER ✿   \033[0m")
+    print("\033[1;31m   ✿ SYSTEM COLOR & THEME CONTROLLER ✿   \033[0m")
     print("\033[1;35m" + "=" * 65 + "\033[0m\n")
 
     preset_keys = list(PRESETS.keys())
@@ -386,7 +386,7 @@ def run_rofi_menu():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Serena Rice Theme & Palette Manager")
+    parser = argparse.ArgumentParser(description="System Theme & Palette Manager")
     parser.add_argument("preset_pos", nargs="?", default=None, help="Theme preset name (serena-wine)")
     parser.add_argument("--preset", "-p", type=str, help="Theme preset name (serena-wine)")
     parser.add_argument("--accent", "-a", type=str, help="Custom accent hex color (e.g. '#F02D4C')")

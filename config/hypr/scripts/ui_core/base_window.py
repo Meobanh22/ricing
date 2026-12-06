@@ -21,9 +21,9 @@ from gi.repository import Gtk, Gdk
 
 
 def get_runtime_dir() -> str:
-    """Return a private per-user runtime directory (XDG_RUNTIME_DIR/serena or ~/.cache/serena/run/serena)."""
-    base = os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/serena/run")
-    path = os.path.join(base, "serena")
+    """Return a private per-user runtime directory (XDG_RUNTIME_DIR/hypr-ui or ~/.cache/hypr-ui/run/hypr-ui)."""
+    base = os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/hypr-ui/run")
+    path = os.path.join(base, "hypr-ui")
     os.makedirs(path, mode=0o700, exist_ok=True)
     return path
 

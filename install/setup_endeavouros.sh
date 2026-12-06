@@ -15,7 +15,7 @@ NC='\033[0m'
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-echo -e "${PINK}=== HYPRLAND SERENA DESKTOP SETUP — ENDEAVOUROS / ARCH LINUX ===${NC}\n"
+echo -e "${PINK}=== HYPRLAND DESKTOP SETUP — ENDEAVOUROS / ARCH LINUX ===${NC}\n"
 
 # === OS DETECTION ===
 if [ -f /etc/os-release ]; then

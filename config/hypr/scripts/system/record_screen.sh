@@ -4,7 +4,7 @@
 VIDEOS_DIR="$HOME/Videos/Recordings"
 mkdir -p "$VIDEOS_DIR"
 
-RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/serena/run}/serena"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/hypr-ui/run}/hypr-ui"
 mkdir -p -m 700 "$RUNTIME_DIR"
 PID_FILE="$RUNTIME_DIR/wf-recorder.pid"
 TIME_FILE="$RUNTIME_DIR/wf-recorder.time"

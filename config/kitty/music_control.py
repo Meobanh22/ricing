@@ -4,7 +4,7 @@ import math
 
 
 def is_cmd_allowed(command, window, from_socket, extra_data):
-    if from_socket or window is None or window.title not in ('Serena Music', 'Serena Music Focus'):
+    if from_socket or window is None or window.title not in ('Music Player', 'Music Player Focus'):
         return False
     payload = command.get('payload', {})
     # Omitting a match targets the requesting terminal; never allow another window.

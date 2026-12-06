@@ -10,8 +10,8 @@ BAT_PATH = "/sys/class/power_supply/BAT0"
 
 
 def _power_mode_file() -> str:
-    base = os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/serena/run")
-    runtime_dir = os.path.join(base, "serena")
+    base = os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/hypr-ui/run")
+    runtime_dir = os.path.join(base, "hypr-ui")
     os.makedirs(runtime_dir, mode=0o700, exist_ok=True)
     return os.path.join(runtime_dir, "power_mode.txt")
 

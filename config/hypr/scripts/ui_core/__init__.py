@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# __init__.py — UI Core package for Serena Wine Hyprland desktop environment.
+# __init__.py — Shared UI Core package for Hyprland popups and widgets.
 # Exports foundational window, drawing, tactile, typography, and asset primitives.
 
 from .base_window import (

@@ -182,7 +182,7 @@ class TestSecurityHardening(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             with patch.dict(os.environ, {"XDG_RUNTIME_DIR": td}):
                 rdir = get_runtime_dir()
-                self.assertEqual(rdir, os.path.join(td, "serena"))
+                self.assertEqual(rdir, os.path.join(td, "hypr-ui"))
                 mode = stat.S_IMODE(os.stat(rdir).st_mode)
                 self.assertEqual(mode, 0o700)
 
@@ -190,7 +190,7 @@ class TestSecurityHardening(unittest.TestCase):
              patch("os.makedirs"):
             fallback_dir = get_runtime_dir()
             self.assertFalse(fallback_dir.startswith("/tmp/"))
-            self.assertTrue(fallback_dir.endswith(os.path.join(".cache", "serena", "run", "serena")))
+            self.assertTrue(fallback_dir.endswith(os.path.join(".cache", "hypr-ui", "run", "hypr-ui")))
 
     def test_safe_pin_image_path_blocks_traversal(self):
         from shelf_pkg.constants import PINS_DIR
@@ -250,8 +250,8 @@ class TestSecurityHardening(unittest.TestCase):
         from music_player_engine import Track
 
         tid = Track(Path("/tmp/song.m4a"), "Song").track_id
-        self.assertTrue(tid.startswith("/org/serena/track/"))
-        digest = tid.removeprefix("/org/serena/track/")
+        self.assertTrue(tid.startswith("/org/music_player/track/"))
+        digest = tid.removeprefix("/org/music_player/track/")
         self.assertEqual(len(digest), 64)
         self.assertTrue(all(c in "0123456789abcdef" for c in digest))
 

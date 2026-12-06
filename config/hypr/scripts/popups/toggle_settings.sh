@@ -5,7 +5,7 @@ SCRIPT_PATH="$HOME/.config/hypr/scripts/popups/settings.py"
 if [[ ! -f "$SCRIPT_PATH" ]]; then
     SCRIPT_PATH="$(dirname "$0")/settings.py"
 fi
-RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/serena/run}/serena"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/hypr-ui/run}/hypr-ui"
 mkdir -p -m 700 "$RUNTIME_DIR"
 PID_FILE="$RUNTIME_DIR/settings.pid"
 

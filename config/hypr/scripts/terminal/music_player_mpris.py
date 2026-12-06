@@ -69,7 +69,7 @@ class MediaService:
         self.seek_pending = False
         self.pending_lock = threading.Lock()
         self.closed = False
-        self.owner = Gio.bus_own_name(Gio.BusType.SESSION, ROOT + '.serena',
+        self.owner = Gio.bus_own_name(Gio.BusType.SESSION, ROOT + '.music_player',
                                      Gio.BusNameOwnerFlags.NONE, self.acquired,
                                      lambda *args: self.ready.set(), self.lost)
         self.thread = threading.Thread(target=self.loop.run, daemon=True)
@@ -92,8 +92,8 @@ class MediaService:
         V = GLib.Variant
         if interface == ROOT:
             return {'CanQuit': V('b', True), 'CanRaise': V('b', True),
-                    'HasTrackList': V('b', False), 'Identity': V('s', 'Serena Music'),
-                    'DesktopEntry': V('s', 'serena-player'),
+                    'HasTrackList': V('b', False), 'Identity': V('s', 'Music Player'),
+                    'DesktopEntry': V('s', 'music-player'),
                     'SupportedUriSchemes': V('as', ['file']),
                     'SupportedMimeTypes': V('as', ['audio/mp4', 'audio/mpeg', 'audio/flac',
                                                   'audio/ogg', 'audio/opus', 'audio/wav'])}

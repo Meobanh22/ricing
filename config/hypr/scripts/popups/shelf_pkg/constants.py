@@ -78,24 +78,14 @@ except ImportError:
             h = ''.join(c * 2 for c in h)
         return (int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0, float(alpha))
 
-SHELF_DIR = os.path.expanduser("~/.cache/shelf")
-if not os.path.exists(SHELF_DIR) and os.path.exists(os.path.expanduser("~/.cache/serena/shelf")):
-    SHELF_DIR = os.path.expanduser("~/.cache/serena/shelf")
-
 _RUNTIME_DIR = get_runtime_dir()
+SHELF_DIR = os.path.expanduser("~/.cache/shelf")
 CLIPHIST_DB = os.path.expanduser("~/.cache/cliphist/db")
 PID_FILE = os.path.join(_RUNTIME_DIR, "shelf.pid")
 MODE_FILE = os.path.join(_RUNTIME_DIR, "shelf.mode")
 ZOOM_PREVIEW_FILE = os.path.join(_RUNTIME_DIR, "zoom_preview.png")
-
 PINNED_FILE = os.path.expanduser("~/.cache/shelf_pinned_clips.json")
-if not os.path.exists(PINNED_FILE) and os.path.exists(os.path.expanduser("~/.cache/serena_pinned_clips.json")):
-    PINNED_FILE = os.path.expanduser("~/.cache/serena_pinned_clips.json")
-
 PINS_DIR = os.path.expanduser("~/.cache/shelf_pins")
-if not os.path.exists(PINS_DIR) and os.path.exists(os.path.expanduser("~/.cache/serena_pins")):
-    PINS_DIR = os.path.expanduser("~/.cache/serena_pins")
-
 POSITION_CACHE = os.path.join(_RUNTIME_DIR, "shelf_pos.json")
 os.makedirs(SHELF_DIR, exist_ok=True)
 os.makedirs(PINS_DIR, exist_ok=True)

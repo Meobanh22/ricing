@@ -256,7 +256,7 @@ def mirrored_bars(values, count):
     return half[::-1] + half[count % 2:]
 
 
-CACHE_DIR = os.path.expanduser("~/.cache/serena_lyrics")
+CACHE_DIR = os.path.expanduser("~/.cache/music_lyrics")
 
 
 def video_identity(url):
@@ -548,7 +548,7 @@ def fetch_lrclib(title, artist="", duration=None):
         seen.add(query)
         try:
             req = urllib.request.Request("https://lrclib.net/api/search?" + query,
-                                         headers={"User-Agent": "SerenaLyrics/2.0"})
+                                         headers={"User-Agent": "MusicLyrics/2.0"})
             with urllib.request.urlopen(req, timeout=5) as response:
                 data = json.load(response)
             if not isinstance(data, list):
@@ -672,7 +672,7 @@ cava_proc = None
 
 def cava_worker():
     global cava_raw_targets, cava_active, cava_proc
-    config_dir = tempfile.TemporaryDirectory(prefix="serena-music-")
+    config_dir = tempfile.TemporaryDirectory(prefix="music-vis-")
     conf_path = os.path.join(config_dir.name, "cava.conf")
     conf_content = f"""[general]
 bars = {NUM_BARS}
@@ -831,7 +831,7 @@ class HyprlandVisibilityWatcher:
                 cls = c.get("class", "")
                 title = c.get("title", "")
                 in_title = c.get("initialTitle", "")
-                if c.get("pid") in pids or cls == "music-vis" or in_title == "Serena Music" or "Serena Music" in title:
+                if c.get("pid") in pids or cls == "music-vis" or in_title == "Music Player" or "Music Player" in title:
                     self.window_address = c.get("address")
                     self.window_workspace_id = c.get("workspace", {}).get("id")
                     if c.get("pinned", False):

@@ -213,7 +213,7 @@ hl.window_rule({
 
 hl.window_rule({
     name = "music-window",
-    match = { class = "^(music-vis|kitty)$", title = "^Serena Music( Focus)?$" },
+    match = { class = "^(music-vis|kitty)$", title = "^Music Player( Focus)?$" },
     no_blur = true,
     no_shadow = true,
     border_size = 0,

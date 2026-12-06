@@ -34,7 +34,7 @@ class TestUiCoreAssets(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(root, "config", "theme", "tokens.json")))
 
     def test_resolve_existing_asset(self):
-        p = resolve_asset("serena_ribbon_bow_clean.png")
+        p = resolve_asset("serena_ribbon_minimal.png")
         self.assertTrue(os.path.exists(p), f"Failed to resolve existing asset: {p}")
 
     def test_resolve_subfolder_asset(self):

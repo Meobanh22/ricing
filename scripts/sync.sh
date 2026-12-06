@@ -150,6 +150,7 @@ sync_push() {
     # Desktop Entries & Local Music Launchers
     if [ -d "$DOTFILES_DIR/applications" ]; then
         mkdir -p "$HOME/.local/share/applications"
+        rm -f "$HOME/.local/share/applications/serena-player.desktop"
         cp -rf "$DOTFILES_DIR/applications/"* "$HOME/.local/share/applications/"
         command -v update-desktop-database &>/dev/null && update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
         echo -e "  ${GREEN}✔ Desktop entries (~/.local/share/applications/)${NC}"
@@ -261,12 +262,6 @@ APPTIME_EOF
         echo -e "  ${GREEN}✔ Cover banners (~/.config/hypr/assets/)${NC}"
     fi
 
-    if [ -d "$ASSETS_DIR/illustrations" ]; then
-        mkdir -p "$HOME/.config/hypr/assets/illustrations"
-        cp -rn "$ASSETS_DIR/illustrations/"* "$HOME/.config/hypr/assets/illustrations/" 2>/dev/null || true
-        echo -e "  ${GREEN}✔ Minimalist illustrations (~/.config/hypr/assets/illustrations/)${NC}"
-    fi
-
     if [ -d "$ASSETS_DIR/icons" ]; then
         mkdir -p "$HOME/.config/hypr/assets/icons"
         cp -rf "$ASSETS_DIR/icons/"* "$HOME/.config/hypr/assets/icons/" 2>/dev/null || true
@@ -311,7 +306,7 @@ APPTIME_EOF
             pkill -f "notif_daemon.py" 2>/dev/null || true
             sleep 0.2
         fi
-        rm -f "${XDG_RUNTIME_DIR:-$HOME/.cache/serena/run}/serena/notif_daemon.pid"
+        rm -f "${XDG_RUNTIME_DIR:-$HOME/.cache/hypr-ui/run}/hypr-ui/notif_daemon.pid"
         hyprctl dispatch exec "python3 $HOME/.config/hypr/scripts/services/notif_daemon.py" &>/dev/null || \
         setsid -f python3 "$HOME/.config/hypr/scripts/services/notif_daemon.py" >/dev/null 2>&1
         echo -e "  ${GREEN}✔ Notification daemon reloaded!${NC}"
@@ -428,10 +423,10 @@ sync_pull() {
     fi
 
     # Desktop Entries
-    if [ -f "$HOME/.local/share/applications/serena-player.desktop" ]; then
+    if [ -f "$HOME/.local/share/applications/music-player.desktop" ]; then
         mkdir -p "$DOTFILES_DIR/applications"
-        cp -f "$HOME/.local/share/applications/serena-player.desktop" "$DOTFILES_DIR/applications/serena-player.desktop"
-        echo -e "  ${GREEN}✔ Pulled serena-player.desktop -> repo${NC}"
+        cp -f "$HOME/.local/share/applications/music-player.desktop" "$DOTFILES_DIR/applications/music-player.desktop"
+        echo -e "  ${GREEN}✔ Pulled music-player.desktop -> repo${NC}"
     fi
 
     # Fastfetch
@@ -489,8 +484,8 @@ sync_diff() {
     if [ -f "$DOTFILES_DIR/starship/starship.toml" ] || [ -f "$HOME/.config/starship.toml" ]; then
         diff -u "$DOTFILES_DIR/starship/starship.toml" "$HOME/.config/starship.toml" 2>/dev/null || true
     fi
-    if [ -f "$DOTFILES_DIR/applications/serena-player.desktop" ] || [ -f "$HOME/.local/share/applications/serena-player.desktop" ]; then
-        diff -u "$DOTFILES_DIR/applications/serena-player.desktop" "$HOME/.local/share/applications/serena-player.desktop" 2>/dev/null || true
+    if [ -f "$DOTFILES_DIR/applications/music-player.desktop" ] || [ -f "$HOME/.local/share/applications/music-player.desktop" ]; then
+        diff -u "$DOTFILES_DIR/applications/music-player.desktop" "$HOME/.local/share/applications/music-player.desktop" 2>/dev/null || true
     fi
     diff -rq -x 'bookmarks' "$DOTFILES_DIR/gtk-3.0" "$HOME/.config/gtk-3.0" 2>/dev/null || true
     if [ -f "$DOTFILES_DIR/gtk-3.0/bookmarks" ] && [ -f "$HOME/.config/gtk-3.0/bookmarks" ]; then

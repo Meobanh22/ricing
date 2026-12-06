@@ -24,7 +24,7 @@ from music_player import TerminalPlayer, clip, run_modes
 @unittest.skipUnless(shutil.which('mpv') and shutil.which('ffprobe'), 'mpv and ffprobe are required')
 class LocalPlayerTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='test-serena-player-')
+        self.temp = tempfile.TemporaryDirectory(prefix='test-music-player-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.tracks = []

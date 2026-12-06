@@ -7,8 +7,8 @@ import time
 
 IDLE_SECONDS = 6.0
 FADE_SECONDS = 0.80
-NORMAL_TITLE = 'Serena Music'
-FOCUS_TITLE = 'Serena Music Focus'
+NORMAL_TITLE = 'Music Player'
+FOCUS_TITLE = 'Music Player Focus'
 TRANSPARENT_COLOR = 'transparent_background_color7'
 
 

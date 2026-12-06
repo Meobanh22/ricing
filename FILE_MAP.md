@@ -108,7 +108,7 @@ flowchart LR
 | [`config/wlogout/layout`](config/wlogout/layout) | Khai báo 5 nút nguồn (Lock, Logout, Suspend, Reboot, Shutdown) cho Wlogout. |
 | [`config/wlogout/style.css`](config/wlogout/style.css) | CSS menu Wlogout, dùng icon ở `config/wlogout/icons/` và [`config/wlogout/palette.css`](config/wlogout/palette.css). |
 | [`config/swappy/config`](config/swappy/config) | Thư mục lưu mặc định (`Pictures/Screenshots`) và thiết lập cho công cụ chú thích ảnh `swappy`. |
-| [`config/applications/serena-player.desktop`](config/applications/serena-player.desktop) | Desktop entry đăng ký `Serena Music` vào launcher hệ thống. |
+| [`config/applications/music-player.desktop`](config/applications/music-player.desktop) | Desktop entry đăng ký `Music Player` vào launcher hệ thống. |
 | [`config/Thunar/uca.xml`](config/Thunar/uca.xml) | Custom Actions chuột phải trong trình quản lý file Thunar. |
 
 ### GTK, Firefox & Bộ gõ tiếng Việt (Fcitx5)
@@ -140,7 +140,6 @@ flowchart LR
 ### 3.2. `popups/` — Các cửa sổ bật lên (Control Center, Shelf, Settings)
 | File | Chức năng |
 | :--- | :--- |
-| [`popups/draggable_popup.py`](config/hypr/scripts/popups/draggable_popup.py) | File shim giữ tương thích ngược, chuyển tiếp import sang `ui_core.base_window`. |
 | [`popups/toggle_control_center.sh`](config/hypr/scripts/popups/toggle_control_center.sh) | Script shell bật/tắt (hoặc chuyển trang) Control Center cho phím tắt / Waybar. |
 | [`popups/toggle_shelf.sh`](config/hypr/scripts/popups/toggle_shelf.sh) | Script shell bật/tắt Shelf (hỗ trợ mở thẳng tab Clipboard hoặc Files). |
 | [`popups/toggle_settings.sh`](config/hypr/scripts/popups/toggle_settings.sh) | Script shell bật/tắt cửa sổ Settings nắp gập. |
@@ -166,7 +165,7 @@ flowchart LR
 | [`settings_pkg/__init__.py`](config/hypr/scripts/popups/settings_pkg/__init__.py) | Đánh dấu package `settings_pkg`. |
 | [`settings_pkg/constants.py`](config/hypr/scripts/popups/settings_pkg/constants.py) | Kích thước đóng/mở nắp (`CLOSED_*`, `OPEN_*`), hằng số animation, `PID_FILE` và token màu RGBA. |
 | [`settings_pkg/shapes.py`](config/hypr/scripts/popups/settings_pkg/shapes.py) | Vẽ hình dáng hai cánh vỏ gập (`left_panel_path`, `right_panel_path`, `front_cover_path`) và nơ ruy băng Cairo. |
-| [`settings_pkg/services_mixin.py`](config/hypr/scripts/popups/settings_pkg/services_mixin.py) | Nạp asset ảnh bản đồ/nơ và poll thông số CPU, RAM, nhiệt độ, pin, kết nối cho 2 màn hình Settings. |
+| [`settings_pkg/services_mixin.py`](config/hypr/scripts/popups/settings_pkg/services_mixin.py) | Poll thông số CPU, RAM, nhiệt độ, pin, kết nối cho 2 màn hình Settings. |
 | [`settings_pkg/render_mixin.py`](config/hypr/scripts/popups/settings_pkg/render_mixin.py) | Render từng khung hình gập-mở vỏ và nội dung trạng thái thiết bị / điều khiển nhanh. |
 | [`settings_pkg/interaction_mixin.py`](config/hypr/scripts/popups/settings_pkg/interaction_mixin.py) | Xử lý click, cuộn, phím tắt và chuyển đổi các mục cấu hình trên cửa sổ Settings. |
 
@@ -261,18 +260,14 @@ flowchart LR
 | [`dev_tools/cursor_builder/generate_sylveon_custom.py`](dev_tools/cursor_builder/generate_sylveon_custom.py) | Tạo file `.cur` / frame biến thể cho bộ con trỏ `sylveon-custom`. |
 | [`dev_tools/cursor_builder/generate_sylveon_sheet.py`](dev_tools/cursor_builder/generate_sylveon_sheet.py) | Tô lại màu & xuất sheet sprite ruy băng Sylveon chuẩn tông anime wine-red / pastel. |
 | [`dev_tools/wallpaper_generator/generate_ascii_wallpaper.py`](dev_tools/wallpaper_generator/generate_ascii_wallpaper.py) | Chuyển ảnh `serena_fennekin_wallpaper_hd.jpg` thành hình nền ASCII art 1920×1080. |
-| [`dev_tools/wallpaper_generator/make_sunset_no_city.py`](dev_tools/wallpaper_generator/make_sunset_no_city.py) | Vẽ cánh đồng hoa hoàng hôn sạch (loại bỏ nền thành phố phía xa) bằng Pillow. |
-| [`dev_tools/wallpaper_generator/restore_original_characters.pl`](dev_tools/wallpaper_generator/restore_original_characters.pl) | Script Perl ghép lại pixel nhân vật gốc dùng mask hướng dẫn. |
-| `dev_tools/wallpaper_generator/layers/` & `dev_tools/cursor_builder/raw_sources/` | Ảnh nguồn thô, mask trung gian, prompt phục dựng và readme ghi chú quá trình tạo asset. |
+| `dev_tools/cursor_builder/raw_sources/` & `svg_sources/` | Ảnh sprite sheet và nguồn SVG phục vụ build bộ con trỏ. |
 
-### `assets/` & `config/hypr/assets/` — Kho ảnh & Icon sản phẩm
+### `assets/` — Kho ảnh & Icon sản phẩm
 | Thư mục | Nội dung |
 | :--- | :--- |
 | `assets/wallpapers/` | Hình nền HD đã hoàn thiện (được `sync.sh` chép sang `~/Pictures/wallpapers/`). |
-| `assets/avatars/` | Avatar Serena (profile/lockscreen) và Sylveon chibi. |
-| `assets/banners/` | Ảnh banner bìa dùng cho UI popup. |
-| `assets/icons/` | Bộ icon SVG & PNG tùy biến (Pokéball, nơ Serena, ruy băng, Poképuff, braixen wand, pancham sunglasses...). |
-| `assets/illustrations/` | Tranh minh họa nhóm Serena dùng trang trí dashboard/popup. |
+| `assets/avatars/` | Avatar Serena dùng cho profile card và màn hình khóa Hyprlock. |
+| `assets/banners/` | Ảnh banner bìa dùng cho UI popup/widget. |
+| `assets/icons/` | Icon ruy băng tối giản dùng trên màn hình khóa Hyprlock. |
 | `assets/pokemon/` | Sprite Pokémon (Sylveon, Braixen, Pancham). |
 | `assets/cursors/sylveon-custom/` | Bộ theme con trỏ Sylveon Custom (được `sync.sh` chép sang `~/.icons` & `~/.local/share/icons`). |
-| `config/hypr/assets/` | Các ảnh cắt gọn dành riêng cho popup Hyprland (bản đồ Kalos, guide Dendemille, nút tim, bản lề, nơ sạch) được `ui_core/assets.py` nạp trực tiếp. |

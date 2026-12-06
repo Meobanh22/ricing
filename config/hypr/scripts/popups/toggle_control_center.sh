@@ -2,7 +2,7 @@
 # toggle_control_center.sh — Toggle control center window.
 
 TARGET_PAGE="${1:-}"
-RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/serena/run}/serena"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/hypr-ui/run}/hypr-ui"
 mkdir -p -m 700 "$RUNTIME_DIR"
 PAGE_FILE="$RUNTIME_DIR/control_center_page.txt"
 

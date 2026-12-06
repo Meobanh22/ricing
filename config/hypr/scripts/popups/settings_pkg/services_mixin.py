@@ -6,7 +6,6 @@ import os
 import subprocess
 import threading
 
-import cairo
 from gi.repository import GLib
 
 from services.audio import AudioService
@@ -14,28 +13,10 @@ from services.bluetooth import BluetoothService
 from services.brightness import BrightnessService
 from services.power import PowerService
 from settings_pkg.constants import CACHE_FILE, SYSTEM_DIR
-from ui_core import resolve_asset
 
 
 class SettingsServicesMixin:
-    """Asset resolution and hardware/media/notification polling."""
-
-    def load_assets(self):
-        def load_png(*names):
-            for name in names:
-                p = resolve_asset(name)
-                if p:
-                    try:
-                        return cairo.ImageSurface.create_from_png(p)
-                    except Exception:
-                        pass
-            return None
-
-        self.asset_bow = load_png("serena_ribbon_bow_clean.png", "serena_ribbon_bow.png")
-        self.asset_heart = load_png("serena_heart_button_clean.png", "serena_heart_button.png")
-        self.asset_hinge = load_png("serena_hinge.png")
-        self.asset_map = load_png("serena_kalos_map.png")
-        self.asset_guide = load_png("serena_dendemille_guide.png")
+    """Hardware, media, and notification polling for Settings."""
 
     def _collect_service_snapshot(self):
         snapshot = {}

@@ -13,7 +13,7 @@ GREEN='\033[1;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
-echo -e "${PINK}=== HYPRLAND SERENA DESKTOP SETUP (UBUNTU 24.04) ===${NC}\n"
+echo -e "${PINK}=== HYPRLAND DESKTOP SETUP (UBUNTU 24.04) ===${NC}\n"
 
 # === CURSOR PREPARATION ===
 echo -e "${YELLOW}[1/4] Installing Sylveon Custom cursor theme...${NC}"

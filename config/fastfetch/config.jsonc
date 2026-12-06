@@ -93,8 +93,8 @@
       "outputColor": "#A68595"
     },
     {
-      "type": "colors",
-      "symbol": "circle"
+      "type": "custom",
+      "format": "{##3A222A}● {##4D0A1C}● {##851733}● {##DC1A36}● {##A68595}● {##E8C2D0}● {##50A6FF}● {##FFF0F5}●"
     }
   ]
 }

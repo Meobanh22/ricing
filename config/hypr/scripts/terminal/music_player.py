@@ -112,7 +112,7 @@ class TerminalPlayer:
                 except curses.error:
                     pass
         if rows < 12 or cols < 48:
-            put(0, 1, 'Serena Music', 4, True)
+            put(0, 1, 'Music Player', 4, True)
             put(2, 1, 'Resize this window to browse music.', 2)
             put(4, 1, 'Space Play/Pause  |  q Quit', 3)
             screen.refresh()
@@ -123,7 +123,7 @@ class TerminalPlayer:
             position, duration = p.position, p.duration
             order = list(p.order)
             current = p.current
-            put(0, 2, 'Serena Music', 4, True)
+            put(0, 2, 'Music Player', 4, True)
             mode = f'{len(order)} songs  |  {"Shuffled" if p.shuffled else "In order"}  |  Repeat {p.loop}  |  Vol {p.volume:.0f}%'
             if cols < 100:
                 mode = f'{len(order)} songs · {"Shuffle" if p.shuffled else "Ordered"} · Repeat {p.loop} · {p.volume:.0f}%'
@@ -272,7 +272,7 @@ class TerminalPlayer:
 
     def run(self, screen):
         self.mode_requested = None
-        sys.stdout.write('\x1b[?2026l\x1b]2;Serena Music Library\x1b\\')
+        sys.stdout.write('\x1b[?2026l\x1b]2;Music Library\x1b\\')
         sys.stdout.flush()
         curses.curs_set(0)
         self.colors()
@@ -334,15 +334,15 @@ def main(visualizer=None):
     locale.setlocale(locale.LC_ALL, '')
     runtime = Path(os.environ.get('XDG_RUNTIME_DIR', tempfile_runtime()))
     runtime.mkdir(parents=True, exist_ok=True)
-    lock_file = (runtime / 'serena-player.lock').open('a')
+    lock_file = (runtime / 'music-player.lock').open('a')
     try:
         fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         from music_player_mpris import raise_window
         raise_window()
-        print('Serena Player is already running.')
+        print('Music Player is already running.')
         return
-    state_dir = args.state_dir or Path(os.environ.get('XDG_STATE_HOME', Path.home() / '.local/state')) / 'serena-player'
+    state_dir = args.state_dir or Path(os.environ.get('XDG_STATE_HOME', Path.home() / '.local/state')) / 'music-player'
     cache_path = state_dir / 'library-cache.json'
     player = None
     media = None
@@ -367,7 +367,7 @@ def main(visualizer=None):
     except KeyboardInterrupt:
         pass
     except (OSError, RuntimeError, curses.error) as error:
-        print('Serena Player: ' + str(error), file=sys.stderr)
+        print('Music Player: ' + str(error), file=sys.stderr)
         return 1
     finally:
         if media:
@@ -378,7 +378,7 @@ def main(visualizer=None):
 
 
 def tempfile_runtime():
-    return str(Path.home() / '.cache' / 'serena-player')
+    return str(Path.home() / '.cache' / 'music-player')
 
 
 if __name__ == '__main__':

@@ -40,7 +40,7 @@ class Track:
 
     @property
     def track_id(self):
-        return '/org/serena/track/' + hashlib.sha256(os.fsencode(self.path)).hexdigest()
+        return '/org/music_player/track/' + hashlib.sha256(os.fsencode(self.path)).hexdigest()
 
 
 def read_library(folder, cache_path):
@@ -122,7 +122,7 @@ class Player:
         self.loading = False
         self.wanted_pause = False
         self.failed_paths = set()
-        self.directory = tempfile.TemporaryDirectory(prefix='serena-player-')
+        self.directory = tempfile.TemporaryDirectory(prefix='music-player-')
         self.socket_path = str(Path(self.directory.name) / 'mpv.sock')
         self.send_lock = threading.Lock()
         self.connection = None
@@ -131,7 +131,7 @@ class Player:
             args = ['mpv', '--no-config', '--no-terminal', '--input-terminal=no',
                     '--idle=yes', '--vid=no', '--audio-display=no', '--ytdl=no',
                     '--keep-open=no', '--ao=' + (audio_output or 'pipewire,pulse'),
-                    '--audio-client-name=Serena Player', '--volume=' + str(self.volume),
+                    '--audio-client-name=Music Player', '--volume=' + str(self.volume),
                     '--input-ipc-server=' + self.socket_path]
             self.process = subprocess.Popen(args, stdin=subprocess.DEVNULL,
                                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

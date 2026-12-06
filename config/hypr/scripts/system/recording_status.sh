@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # recording_status.sh — Output Waybar JSON for active screen recording.
 
-RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/serena/run}/serena"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache/hypr-ui/run}/hypr-ui"
 TIME_FILE="$RUNTIME_DIR/wf-recorder.time"
 PID_FILE="$RUNTIME_DIR/wf-recorder.pid"
 
